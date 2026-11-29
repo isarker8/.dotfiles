@@ -1,0 +1,257 @@
+
+#!/usr/bin/env bash
+
+set -uo pipefail
+shopt -s nullglob
+
+prefix=${PASSWORD_STORE_DIR:-"$HOME/.password-store"}
+typeit=0
+
+[[ ${1:-} == "--type" ]] && {
+    typeit=1
+    shift
+}
+
+# Check dependencies
+for cmd in pass rofi notify-send find sort sed head; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        notify-send "Pass" "Missing dependency: $cmd"
+        exit 1
+    fi
+done
+
+# Copy to clipboard
+copy_value() {
+    if [[ -n ${WAYLAND_DISPLAY:-} ]] && command -v wl-copy >/dev/null 2>&1; then
+        printf '%s' "$1" | wl-copy
+
+    elif command -v xclip >/dev/null 2>&1; then
+        printf '%s' "$1" | xclip -selection clipboard
+
+    elif command -v xsel >/dev/null 2>&1; then
+        printf '%s' "$1" | xsel --clipboard --input
+
+    else
+        notify-send "Pass" "No clipboard utility found"
+        return 1
+    fi
+}
+
+# Copy or type a value
+output_value() {
+    if [[ "$typeit" -eq 1 ]]; then
+        if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
+            if [[ ${XDG_CURRENT_DESKTOP:-} == KDE ]] &&
+               command -v kwin-type >/dev/null 2>&1; then
+                kwin-type "$1"
+            elif command -v ydotool >/dev/null 2>&1; then
+                printf '%s' "$1" | ydotool type --file -
+            else
+                notify-send "Pass" "Install ydotool or use KDE kwin-type"
+                return 1
+            fi
+        else
+            if command -v xdotool >/dev/null 2>&1; then
+                printf '%s' "$1" |
+                    xdotool type --clearmodifiers --file -
+            else
+                notify-send "Pass" "Install xdotool"
+                return 1
+            fi
+        fi
+    else
+        copy_value "$1"
+    fi
+}
+
+# Find all website password entries
+mapfile -d '' -t password_files < <(
+    find "$prefix/websites" -type f -name '*.gpg' -print0 2>/dev/null |
+    sort -z
+)
+
+entries=()
+labels=()
+declare -A used_labels=()
+
+for file in "${password_files[@]}"; do
+    entry=${file#"$prefix"/}
+    entry=${entry%.gpg}
+
+    name=${entry##*/}
+    label=${name//_/ }
+
+    if [[ ${used_labels[$label]+yes} ]]; then
+        parent=${entry%/*}
+        parent=${parent##*/}
+        label="$label ($parent)"
+    fi
+
+    used_labels[$label]=1
+    entries+=("$entry")
+    labels+=("$label")
+done
+
+if ((${#entries[@]} == 0)); then
+    notify-send "Pass" "No password entries found in websites/"
+    exit 1
+fi
+
+# Find matching TOTP entry by account basename
+find_totp() {
+    local account="$1"
+    local basename="${account##*/}"
+    local entry name file
+
+    local -a matches=()
+    local -a files=()
+
+    mapfile -d '' -t files < <(
+        find "$prefix/totp" -type f -name '*.gpg' -print0 2>/dev/null |
+        sort -z
+    )
+
+    for file in "${files[@]}"; do
+        entry=${file#"$prefix"/}
+        entry=${entry%.gpg}
+        name=${entry##*/}
+
+        if [[ ${name,,} == "${basename,,}" ]]; then
+            matches+=("$entry")
+        fi
+    done
+
+    if ((${#matches[@]} == 1)); then
+        printf '%s' "${matches[0]}"
+        return 0
+
+    elif ((${#matches[@]} > 1)); then
+        local index
+
+        index=$(
+            printf '%s\n' "${matches[@]}" |
+            rofi -dmenu -i -p "Choose TOTP" -format i
+        ) || return 1
+
+        [[ "$index" =~ ^[0-9]+$ ]] || return 1
+        printf '%s' "${matches[$index]}"
+        return 0
+    fi
+
+    return 1
+}
+
+# Main account selection
+while true; do
+
+    index=$(
+        printf '%s\n' "${labels[@]}" |
+        rofi -dmenu -i -matching fuzzy -p "Accounts" -format i
+    ) || exit 0
+
+    [[ "$index" =~ ^[0-9]+$ ]] || exit 0
+
+    account=${entries[$index]}
+    label=${labels[$index]}
+
+    # Decrypt selected account
+    if ! content=$(pass show "$account"); then
+        notify-send "Pass" "Could not decrypt $label"
+        continue
+    fi
+
+    password=${content%%$'\n'*}
+    details=""
+
+    if [[ "$content" == *$'\n'* ]]; then
+        details=${content#*$'\n'}
+    fi
+
+    # Extract username and email
+    username=$(
+        printf '%s\n' "$details" |
+        sed -n 's/^username:[[:space:]]*//p' |
+        head -n 1
+    )
+
+    email=$(
+        printf '%s\n' "$details" |
+        sed -n 's/^email:[[:space:]]*//p' |
+        head -n 1
+    )
+
+    # Account action menu
+    while true; do
+
+        actions=("Copy password")
+
+        [[ -n "$username" ]] && actions+=("Copy username")
+        [[ -n "$email" ]] && actions+=("Copy email")
+
+        actions+=(
+            "Copy TOTP code"
+            "Show details"
+            "← Back"
+        )
+
+        action=$(
+            printf '%s\n' "${actions[@]}" |
+            rofi -dmenu -i -p "$label" -format s
+        ) || break
+
+        case "$action" in
+
+            "Copy password")
+                if output_value "$password"; then
+                    notify-send "Pass" "Password copied: $label"
+                fi
+                ;;
+
+            "Copy username")
+                if output_value "$username"; then
+                    notify-send "Pass" "Username copied: $label"
+                fi
+                ;;
+
+            "Copy email")
+                if output_value "$email"; then
+                    notify-send "Pass" "Email copied: $label"
+                fi
+                ;;
+
+            "Copy TOTP code")
+                otp_entry=$(find_totp "$account") || {
+                    notify-send "Pass" "No matching TOTP entry found"
+                    continue
+                }
+
+                [[ -n "$otp_entry" ]] || continue
+
+                if code=$(pass otp "$otp_entry"); then
+                    if output_value "$code"; then
+                        notify-send "Pass" "TOTP code copied: $label"
+                    fi
+                else
+                    notify-send "Pass" "Failed to generate TOTP code"
+                fi
+                ;;
+
+            "Show details")
+                if [[ -n "$details" ]]; then
+                    notify-send \
+                        --app-name="Password Store" \
+                        "$label" "$details"
+                else
+                    notify-send "Pass" "No additional details"
+                fi
+                ;;
+
+            "← Back")
+                break
+                ;;
+
+        esac
+    done
+
+done
+

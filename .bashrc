@@ -39,7 +39,7 @@ alias ..="cd .."
 
 # Cd Suckless
 alias cds="cd ~/clones/Suckless"
-alias vdwm="vim ~/clones/Suckless/dwm/config.h"
+alias vdwm="doas vim ~/clones/Suckless/dwm/config.h"
 alias vdo="vim ~/.dotfiles/.config/oxwm/config.lua"
 
 # lsd
