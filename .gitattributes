@@ -1,5 +1,5 @@
-.bmks/urls filter=git-crypt diff=git-crypt
-.config/prayer-times/config.toml filter=git-crypt diff=git-crypt
-.config/redshift/redshift.conf filter=git-crypt diff=git-crypt
-scripts/unlock filter=git-crypt diff=git-crypt
+common/.bmks/urls filter=git-crypt diff=git-crypt
+common/.config/prayer-times/config.toml filter=git-crypt diff=git-crypt
+x11/.config/redshift/redshift.conf filter=git-crypt diff=git-crypt
+common/.local/bin/unlock filter=git-crypt diff=git-crypt
 start.html filter=git-crypt diff=git-crypt

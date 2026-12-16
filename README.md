@@ -1,61 +1,106 @@
 # .dotfiles
 
-Personal configuration files managed with [GNU Stow](https://www.gnu.org/software/stow/), built around a minimal [dwm](https://dwm.suckless.org/) + `rofi` desktop.
+Personal configuration files managed with [GNU Stow](https://www.gnu.org/software/stow/), built around a minimal [dwm](https://dwm.suckless.org/) + `rofi` desktop on X11.
+
+## Structure
+
+Configurations are organised into Stow packages:
+
+| Package | Contents |
+|---|---|
+| `common/` | Shell, terminal, editor, applications and other display-server-independent configurations |
+| `x11/` | X11-specific configurations, scripts and utilities |
+| `wayland/` | Wayland-specific configurations (work in progress) |
+
+Each package mirrors the structure of `$HOME`, allowing Stow to create the appropriate symlinks.
 
 ## Dependencies
 
 ### Core
 
-- [`my dwm build`](https://github.com/isarker8/dwm) — window manager
-
-`dwm` is typically built from source with a local `config.h` and patches rather than installed from a package manager — clone, patch, `make`, `sudo make install`.
+- [dwm](https://github.com/isarker8/dwm) — my customised window manager, built from source.
 
 ### Applications
 
 | Tool | Purpose |
 |---|---|
-| [`alacritty`](https://alacritty.org/) | GPU-accelerated terminal emulator |
-| [`dunst`](https://dunst-project.org/) | Lightweight notification daemon |
-| [`mpv`](https://mpv.io/) | Media player |
-| [`picom`](https://github.com/yshui/picom) | Compositor (transparency, shadows, vsync) |
-| [`prayer-times`](https://github.com/) | Prayer time calculation/notification tool |
-| [`redshift`](https://github.com/jonls/redshift) | Screen color temperature adjustment based on location/time |
-| [`pywal`](https://github.com/dylanaraps/pywal) | Generates color schemes from wallpapers (`wal` command) |
-| [`rofi`](https://github.com/davatorium/rofi) | Application launcher and window switcher |
-| [`waterfox`](https://www.waterfox.net/) | Web browser |
-| [`yazi`](https://yazi-rs.github.io/) | Terminal file manager |
-| [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) | Media downloader |
+| [Alacritty](https://alacritty.org/) | Terminal emulator |
+| [Dunst](https://dunst-project.org/) | Notification daemon |
+| [mpv](https://mpv.io/) | Media player |
+| [Picom](https://github.com/yshui/picom) | X11 compositor |
+| `prayer-times` | Prayer time calculation and notifications |
+| [Redshift](https://github.com/jonls/redshift) | Screen colour temperature adjustment |
+| [pywal16](https://github.com/eylles/pywal16) | Generates colour schemes from wallpapers |
+| [Rofi](https://github.com/davatorium/rofi) | Application launcher and window switcher |
+| [Waterfox](https://www.waterfox.net/) | Web browser |
+| [Yazi](https://yazi-rs.github.io/) | Terminal file manager |
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Media downloader |
 
-### Arch Linux install
+### Arch Linux / Artix
+
+Install the main dependencies with:
 
 ```bash
-sudo pacman -S alacritty dunst mpv picom redshift rofi yazi yt-dlp
-# dwm is built from source
-# waterfox: available from the AUR (e.g. waterfox-bin)
-# pywal: available from the AUR, but latest at: https://github.com/eylles/pywal16
-# rofi: available in pacman. if built from source you can build with x11/wayland support only
-# prayer-times: install from its own repo/AUR package if applicable
+sudo pacman -S stow git git-crypt alacritty dunst mpv picom redshift rofi yazi yt-dlp
 ```
 
-## Encrypted files
+Additional software:
 
-A few files in this repo contain personal data and are encrypted with [`git-crypt`](https://github.com/AGWA/git-crypt). They appear as unreadable binary blobs unless unlocked with the key (kept outside this repo). Without the key they simply stay encrypted — everything else in the repo is usable as-is.
+- **dwm:** Build and install from [my repository](https://github.com/isarker8/dwm).
+- **Waterfox:** Install `waterfox-bin` from the AUR.
+- **pywal16:** Install from the AUR or [its upstream repository](https://github.com/eylles/pywal16).
+- **prayer-times:** Install separately using its upstream project or package source.
 
-See [`crypt.md`](crypt.md) for how encryption is managed in this repo.
+Some configurations also rely on utilities such as `pactl`, `playerctl`, `xclip` and `xrandr`. Install these as needed.
 
 ## Installation
+
+### 1. Install dependencies
+
+Install GNU Stow, Git, git-crypt and the applications you intend to use.
+
+### 2. Clone the repository
 
 ```bash
 git clone https://github.com/isarker8/.dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
-git-crypt unlock /path/to/dotfiles.key   # only if you have the key; otherwise skip
-
-stow .
 ```
 
-Stow will symlink each config into place under `$HOME`, matching the repo's directory structure (e.g. `.config/redshift/redshift.conf` → `~/.config/redshift/redshift.conf`).
+### 3. Unlock encrypted files
+
+Some configurations contain personal information and are encrypted using [git-crypt](https://github.com/AGWA/git-crypt).
+
+If you have the exported key:
+
+```bash
+git-crypt unlock /path/to/dotfiles.key
+```
+
+Unlock the repository **before** running Stow. Without the key, encrypted files remain inaccessible, but the rest of the configurations can still be used.
+
+See [`crypt.md`](crypt.md) for details on encryption and key management.
+
+### 4. Stow the configurations
+
+For an X11 system:
+
+```bash
+stow --target="$HOME" common x11
+```
+
+For a Wayland system (once its configurations are ready):
+
+```bash
+stow --target="$HOME" common wayland
+```
+
+Stow creates symlinks from your home directory to the corresponding files in the repository.
+
+If Stow reports conflicts, inspect the existing files before removing or replacing them. Do not blindly overwrite existing configurations.
 
 ## Notes
 
-- `redshift` and `prayer-times` both rely on your latitude/longitude — set your own coordinates in their config files.
-- Wallpaper-based theming is handled by `pywal`; run `wal -i /path/to/wallpaper` to regenerate colors, which feed into `dwm`/`dunst`/`rofi` styling where configured.
+- `redshift` and `prayer-times` require your own latitude and longitude. Configure these locally.
+- Wallpaper-based theming is handled by `pywal16`. Run `wal -i /path/to/wallpaper` to generate a colour scheme.
+- Generated colours are used by various application and desktop configurations.
+- Keep your git-crypt key outside the repository and maintain a secure backup.

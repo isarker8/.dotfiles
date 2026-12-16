@@ -3,9 +3,8 @@
 choice=$(printf '%s\n' \
     "󰐥 Shutdown" \
     " Restart" \
-    " Lock" \
     "󰤄 Sleep" |
-    rofi -dmenu -i -p "Power" -theme-str 'listview {lines: 2; columns: 2;}')
+    rofi -dmenu -i -p "Power" -theme-str 'listview {lines: 3;}')
 
 case "$choice" in
     "󰐥 Shutdown")
@@ -13,9 +12,6 @@ case "$choice" in
         ;;
     " Restart")
         loginctl reboot
-        ;;
-    " Lock")
-        slock
         ;;
     "󰤄 Sleep")
         loginctl suspend 
