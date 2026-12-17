@@ -11,6 +11,13 @@ STATE_FILE=/tmp/dwmblocks_date_state
 STATE=$(cat "$STATE_FILE" 2>/dev/null)
 STATE=${STATE:-0}
 
+case "${1:-}" in
+    --left)        BLOCK_BUTTON=1 ;;
+    --right)       BLOCK_BUTTON=3 ;;
+    --scroll-up)   BLOCK_BUTTON=4 ;;
+    --scroll-down) BLOCK_BUTTON=5 ;;
+esac
+
 # Left click toggles Hijri (0) / Gregorian (1)
 if [ "$BLOCK_BUTTON" = 1 ]; then
     STATE=$((1 - STATE))

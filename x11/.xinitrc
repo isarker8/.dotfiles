@@ -1,5 +1,6 @@
 export XDG_SESSION_TYPE=x11
 export XDG_CURRENT_DESKTOP=dwm
+export CM_LAUNCHER=rofi
 
 if [ -z "${DBUS_SESSION_BUS_ADDRESS}" ] && command -v dbus-launch >/dev/null 2>&1; then
     eval "$(dbus-launch --sh-syntax --exit-with-session)"
@@ -25,6 +26,6 @@ clipmenud &
 dwmblocks &
 dunst &
 prayer-times-private &
-export CM_LAUNCHER=rofi
+setxkbmap -option caps:escape
 
 exec dwm

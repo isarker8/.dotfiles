@@ -4,7 +4,7 @@
 # Description: Quick Wi-Fi menu using NetworkManager (nmcli) and rofi
 
 refresh() {
-    kill -37 "$(pidof dwmblocks)" 2>/dev/null
+    refresh_bar 37
 }
 
 usage() {

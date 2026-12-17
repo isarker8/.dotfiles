@@ -1,0 +1,149 @@
+/* MangoBar — Tokyo Night default, overridden by pywal */
+
+/* 1. Default Tokyo Night palette */
+@define-color color-bg                         #1a1b26;
+@define-color color-fg                         #c0caf5;
+@define-color color-bg-alt                     #24283b;
+
+@define-color color-button-urgent-bg           #f7768e;
+@define-color color-button-urgent-fg           #1a1b26;
+@define-color color-workspace-button-bg        #1a1b26;
+@define-color color-workspace-button-fg        #a9b1d6;
+@define-color color-workspace-button-hover-bg  #24283b;
+@define-color color-workspace-button-hover-fg  #c0caf5;
+@define-color color-workspace-button-focused-bg #7aa2f7;
+@define-color color-workspace-button-focused-fg #1a1b26;
+
+/* 2. Pywal override (must come AFTER defaults) */
+@import "~/.cache/wal/colors-mangobar.css";
+
+/* Global */
+* {
+    font-family: "JetBrains Mono Nerd Font Propo", "IBM Plex Sans Arabic", "Cairo";
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    min-height: 0;
+}
+
+/* Main bar */
+#bar {
+    background-color: @color-bg;
+    color: @color-fg;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    border-bottom: 1px solid @color-bg-alt;
+}
+
+/* Selected bar */
+#bar.sel {
+    background: @color-bg;
+}
+
+/* Workspaces */
+#tags {
+    padding: 0 8px;
+    margin: 0;
+    background-color: @color-workspace-button-bg;
+    color: @color-workspace-button-fg;
+}
+
+#tags:hover {
+    background-color: @color-workspace-button-hover-bg;
+    color: @color-workspace-button-hover-fg;
+}
+
+#tags.active {
+    background-color: @color-workspace-button-focused-bg;
+    color: @color-workspace-button-focused-fg;
+}
+
+#tags.urgent {
+    background-color: @color-button-urgent-bg;
+    color: @color-button-urgent-fg;
+}
+
+#tags.occupied,
+#tags.empty {
+    background-color: @color-bg;
+    color: @color-workspace-button-fg;
+}
+
+/* Overview */
+#overview {
+    padding: 0 8px;
+    background-color: @color-workspace-button-focused-bg;
+    color: @color-workspace-button-focused-fg;
+}
+
+/* Layout indicator */
+#layout {
+    padding: 0 8px;
+    margin: 0;
+    background-color: @color-bg;
+}
+
+/* Center window title */
+#title {
+    background-color: @color-bg;
+    color: @color-fg;
+    margin: 0;
+    padding: 0 10px;
+    min-height: 0;
+    border-radius: 0;
+}
+
+/* Right-side modules */
+#clock,
+#clock.date,
+#cpu,
+#mem,
+#brightness,
+#volume,
+#network,
+#battery,
+#keymode,
+#keyboardlayout {
+    background-color: @color-bg;
+    padding: 0 7px;
+    margin: 0;
+    min-height: 0;
+}
+
+/* Power */
+#custom-power {
+    padding: 0 8px;
+    margin: 0;
+    background-color: @color-bg;
+}
+
+/* Tray */
+#tray {
+    padding: 0 6px;
+    margin: 0;
+    background-color: @color-bg;
+}
+
+/* Menus */
+menu {
+    background-color: @color-bg-alt;
+    border: 1px solid @color-workspace-button-hover-bg;
+    border-radius: 0;
+    font-size: 13px;
+}
+
+menuitem {
+    color: @color-fg;
+    padding: 4px 8px;
+    border-radius: 0;
+}
+
+menuitem:hover {
+    color: @color-workspace-button-focused-fg;
+    background-color: @color-workspace-button-focused-bg;
+}

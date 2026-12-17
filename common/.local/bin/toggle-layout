@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+
+layout1="gb"
+name1="GB"
+
+layout2="ara"
+name2="AR"
+
+statefile="$HOME/.cache/current-layout"
+mkdir -p "$HOME/.cache"
+
+if [ ! -f "$statefile" ]; then
+    printf '%s\n' "$layout1" > "$statefile"
+fi
+
+# Mango (Wayland) path
+if command -v mmsg >/dev/null 2>&1 && { [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; }; then
+    mmsg dispatch switch_keyboard_layout >/dev/null 2>&1
+    current=$(mmsg get keyboardlayout 2>/dev/null | tr -d '[:space:]')
+    if [ -n "$current" ]; then
+        printf '%s\n' "$current" > "$statefile"
+        case "$current" in
+            gb|GB|en*) notify-send "Keyboard Layout" "$name1" ;;
+            ara|ar*) notify-send "Keyboard Layout" "$name2" ;;
+            *)       notify-send "Keyboard Layout" "$current" ;;
+        esac
+    fi
+    refresh_bar 39
+    exit 0
+fi
+
+# dwm (X11) path
+current=$(cat "$statefile")
+
+if [ "$current" = "$layout1" ]; then
+    setxkbmap "$layout2"
+    printf '%s\n' "$layout2" > "$statefile"
+    notify-send "Keyboard Layout" "$name2"
+else
+    setxkbmap "$layout1"
+    printf '%s\n' "$layout1" > "$statefile"
+    notify-send "Keyboard Layout" "$name1"
+fi
+
+refresh_bar 39

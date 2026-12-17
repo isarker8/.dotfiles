@@ -37,10 +37,10 @@ alias mkdir="mkdir -p"
 # Navigation Shortcuts
 alias ..="cd .."
 
-# Cd Suckless
+# Cd 
 alias cds="cd ~/clones/Suckless"
+alias cdm="cd ~/dotfiles/wayland/.config/mango"
 alias vdwm="doas vim ~/clones/Suckless/dwm/config.h"
-alias vdo="vim ~/.dotfiles/.config/oxwm/config.lua"
 
 # lsd
 alias ls="lsd"

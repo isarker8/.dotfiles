@@ -7,7 +7,7 @@
 # rc-update add bluetoothd default && rc-service bluetoothd start
 
 refresh() {
-    kill -40 "$(pidof dwmblocks)" 2>/dev/null
+    refresh_bar 40
 }
 
 usage() {

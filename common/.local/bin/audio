@@ -16,7 +16,7 @@ sink_id=$(pw-dump | jq -r --arg desc "$selection" '.[] | select(.info.props["med
 if [ -n "$sink_id" ]; then
     if wpctl set-default "$sink_id"; then
         notify-send "Audio switched to: $selection"
-        kill -44 $(pidof dwmblocks)
+        refresh_bar 44
     else
         notify-send "Audio switch failed"
     fi

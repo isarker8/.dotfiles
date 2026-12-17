@@ -1,0 +1,25 @@
+#!/usr/bin/env sh
+# Usage: refresh_bar <raw_signal_number>
+# Signals whichever bar is running: dwmblocks (X11) or mangobar (Wayland/mango).
+# mangobar's "signal": N means SIGRTMIN+N, so raw numbers are converted by
+# subtracting SIGRTMIN (34 on glibc).
+
+sig="${1:-}"
+[ -n "$sig" ] || exit 0
+case "$sig" in *[!0-9]*) exit 0 ;; esac
+
+RTMIN=34
+
+# dwmblocks takes the raw number
+if pids=$(pgrep -x dwmblocks 2>/dev/null) && [ -n "$pids" ]; then
+    for pid in $pids; do
+        kill "-$sig" "$pid" 2>/dev/null && break
+    done
+fi
+
+# mangobar: signal must come first for pkill
+if [ "$sig" -ge "$RTMIN" ]; then
+    pkill "-RTMIN+$((sig - RTMIN))" -x mangobar 2>/dev/null
+fi
+
+exit 0

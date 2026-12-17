@@ -1,1 +1,1 @@
-source ~/.dotfiles/common/.vim/vimrc
+source ~/dotfiles/common/.vim/vimrc

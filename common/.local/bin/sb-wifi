@@ -1,5 +1,12 @@
 #!/bin/sh
 
+case "${1:-}" in
+    --left)        BLOCK_BUTTON=1 ;;
+    --right)       BLOCK_BUTTON=3 ;;
+    --scroll-up)   BLOCK_BUTTON=4 ;;
+    --scroll-down) BLOCK_BUTTON=5 ;;
+esac
+
 # Handle click events (works with dwmblocks or direct clicks)
 case "$BLOCK_BUTTON" in
     1) setsid -f wifi -r >/dev/null 2>&1 ;; # Left click opens your wifi menu

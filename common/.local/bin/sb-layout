@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+
+statefile="$HOME/.cache/current-layout"
+
+case "${1:-}" in
+    --left)        BLOCK_BUTTON=1 ;;
+    --right)       BLOCK_BUTTON=3 ;;
+    --scroll-up)   BLOCK_BUTTON=4 ;;
+    --scroll-down) BLOCK_BUTTON=5 ;;
+esac
+
+case "$BLOCK_BUTTON" in
+    1) toggle-layout ;;
+    3) notify-send "Current layout" "$(cat "$statefile" 2>/dev/null)" ;;
+    6) setsid -f "${TERMINAL:-alacritty}" -e "${EDITOR:-vim}" "$0" ;;
+esac
+
+if command -v mmsg >/dev/null 2>&1 && { [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; }; then
+    layout=$(mmsg get keyboardlayout 2>/dev/null | tr -d '[:space:]')
+    [ -n "$layout" ] && printf '%s\n' "$layout" > "$statefile"
+else
+    layout=$(cat "$statefile" 2>/dev/null)
+fi
+
+case "$layout" in
+    gb|GB|en*)
+        printf " GB"
+        ;;
+    ara|ar*)
+        printf " 󱌨"
+        ;;
+    *)
+        printf " ?"
+        ;;
+esac

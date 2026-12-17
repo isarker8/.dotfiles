@@ -3,8 +3,15 @@
 SINK="@DEFAULT_AUDIO_SINK@"
 
 refresh() {
-    kill -44 "$(pidof dwmblocks)" 2>/dev/null
+    refresh_bar 44
 }
+
+case "${1:-}" in
+    --left)        BLOCK_BUTTON=1 ;;
+    --right)       BLOCK_BUTTON=3 ;;
+    --scroll-up)   BLOCK_BUTTON=4 ;;
+    --scroll-down) BLOCK_BUTTON=5 ;;
+esac
 
 # Called from keybinds: volume.sh up|down|mute
 case "$1" in

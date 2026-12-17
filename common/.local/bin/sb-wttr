@@ -6,6 +6,13 @@ LOCATION="${LOCATION:-${LAT},${LON}}"
 CACHE_FILE="/tmp/sb-wttr"
 MAX_AGE=1800 # Refresh every 30 minutes (1800 seconds)
 
+case "${1:-}" in
+    --left)        BLOCK_BUTTON=1 ;;
+    --right)       BLOCK_BUTTON=3 ;;
+    --scroll-up)   BLOCK_BUTTON=4 ;;
+    --scroll-down) BLOCK_BUTTON=5 ;;
+esac
+
 case "$BLOCK_BUTTON" in
     1)
         setsid -f "${TERMINAL:-alacritty}" -e sh -c "curl -s 'wttr.in/${LOCATION}' | less -R" >/dev/null 2>&1

@@ -5,6 +5,12 @@ echo "Available sensors:" > /tmp/dwmblocks_debug.log
 sensors >> /tmp/dwmblocks_debug.log
 echo "---" >> /tmp/dwmblocks_debug.log
 
+case "${1:-}" in
+    --left)        BLOCK_BUTTON=1 ;;
+    --right)       BLOCK_BUTTON=3 ;;
+    --scroll-up)   BLOCK_BUTTON=4 ;;
+    --scroll-down) BLOCK_BUTTON=5 ;;
+esac
 
 CPU_TEMP=$(sensors | awk '
     /^Tdie|^Package id|^Core 0|^CPU|^temp1/ {
