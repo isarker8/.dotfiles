@@ -4,6 +4,7 @@
 
 FOLDER=~/Pictures/wallpapers/ # wallpaper folder
 SCRIPT=~/dotfiles/common/.local/bin/pywal16 # script to run after wal for refreshing programs, etc.
+THEME=~/.config/rofi/themes/wallpapers.rasi
 
 menu () {
 	# collect images from all subdirectories
@@ -19,15 +20,7 @@ menu () {
 		for i in "${!files[@]}"; do
 			# ${files[$i]##*/} gets just the filename without the path for the label
 			printf '%s\0icon\x1f%s\n' "${files[$i]##*/}" "${files[$i]}"
-		done | rofi -dmenu -i -show-icons -format i -p "Wallpaper" \
-			-theme-str '
-				window   {width: 60%;}
-				listview {columns: 4; lines: 3; spacing: 10px; fixed-columns: true;}
-				element  {orientation: vertical; padding: 8px; spacing: 6px;}
-				element-icon {size: 200px; horizontal-align: 0.5;}
-				element-text {horizontal-align: 0.5;}
-			'
-	)
+		done | rofi -dmenu -theme $THEME)
 
 	# Escape / empty selection: quit quietly
 	[ -n "$idx" ] || exit 0

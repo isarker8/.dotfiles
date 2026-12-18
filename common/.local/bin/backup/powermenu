@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+
+choice=$(printf '%s\n' \
+    "󰐥 Shutdown" \
+    " Restart" \
+    "󰤄 Sleep" |
+    rofi -dmenu -i -p "Power" -theme-str 'listview {lines: 3;}')
+
+case "$choice" in
+    "󰐥 Shutdown")
+        loginctl poweroff 
+        ;;
+    " Restart")
+        loginctl reboot
+        ;;
+    "󰤄 Sleep")
+        loginctl suspend 
+        ;;
+esac

@@ -1,25 +1,44 @@
-#!/bin/sh
+#!/usr/bin/env bash
+#
+# audio - pick the default audio output (PipeWire + wpctl + rofi).
+# Works on X11 and Wayland.
 
-# Create a list of sinks with pretty names using pw-dump
-options=$(pw-dump | jq -r '.[] | select(.info.props["media.class"] == "Audio/Sink") | .info.props["node.description"]' | sort -u)
+BAR_SIGNAL=44
 
-# Let the user select a description
-selection=$(echo "$options" | rofi -dmenu -i -p "Output" -theme-str 'listview {lines: 5;}')
-
-# Escape or empty selection: quit quietly, no notification
-[ -n "$selection" ] || exit 0
-
-# Extract the corresponding sink ID
-sink_id=$(pw-dump | jq -r --arg desc "$selection" '.[] | select(.info.props["media.class"] == "Audio/Sink" and .info.props["node.description"] == $desc) | .id' | head -n 1)
-
-# Set the selected sink as default
-if [ -n "$sink_id" ]; then
-    if wpctl set-default "$sink_id"; then
-        notify-send "Audio switched to: $selection"
-        refresh_bar 44
+refresh() {
+    if command -v refresh_bar >/dev/null 2>&1; then
+        refresh_bar "$BAR_SIGNAL"
+    elif [[ -n ${WAYLAND_DISPLAY-} ]]; then
+        pkill -"$BAR_SIGNAL" -x waybar
     else
-        notify-send "Audio switch failed"
+        pkill -"$BAR_SIGNAL" -x dwmblocks
     fi
+}
+
+# One pw-dump call: "<id><TAB><description>" per sink
+mapfile -t sinks < <(pw-dump | jq -r '
+    .[] | select(.info.props["media.class"] == "Audio/Sink")
+        | "\(.id)\t\(.info.props["node.description"] // .info.props["node.name"])"')
+
+[[ ${#sinks[@]} -gt 0 ]] || { notify-send "No audio outputs found"; exit 1; }
+
+ids=()
+names=()
+for s in "${sinks[@]}"; do
+    ids+=("${s%%$'\t'*}")
+    names+=("${s#*$'\t'}")
+done
+
+# -format i returns the index, so identical descriptions are still distinct
+idx=$(printf '%s\n' "${names[@]}" | rofi -dmenu -i -format i -p "Output" \
+        -theme-str 'listview {lines: 5;}')
+
+# Escape or empty selection: quit quietly
+[[ -n $idx ]] || exit 0
+
+if wpctl set-default "${ids[idx]}"; then
+    notify-send "Audio switched to: ${names[idx]}"
+    refresh
 else
     notify-send "Audio switch failed"
 fi

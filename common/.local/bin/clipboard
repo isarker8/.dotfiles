@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+#
+# clipboard - clipboard history picker (rofi). X11 and Wayland.
+#
+#   Enter        copy the entry to the clipboard
+#   Shift+Enter  copy it and type it into the focused window
+#
+# Wayland: needs cliphist, wl-clipboard, wtype, plus a watcher running at login:
+#     wl-paste --type text  --watch cliphist store
+#     wl-paste --type image --watch cliphist store
+# X11:     needs clipmenu (and clipmenud running), xdotool, xclip or xsel.
+
+THEME="$HOME/.config/rofi/themes/clipboard.rasi"
+theme_args=()
+[[ -f $THEME ]] && theme_args=(-theme "$THEME")
+
+need() {
+    command -v "$1" >/dev/null 2>&1 || { notify-send "clipboard: '$1' is not installed"; exit 1; }
+}
+
+if [[ -n ${WAYLAND_DISPLAY-} ]]; then
+    need cliphist; need wl-copy
+
+    SELECTION=$(
+        cliphist list | \
+            rofi "${theme_args[@]}" \
+                 -dmenu -sync -display-columns 2 \
+                 -kb-accept-alt "" -kb-custom-1 "Shift+Return"
+    )
+    RET=$?
+
+    # 0 = Enter, 10 = Shift+Enter, anything else = cancelled
+    [[ $RET == 0 || $RET == 10 ]] || exit 1
+    [[ -n $SELECTION ]] || exit 1
+
+    printf '%s\n' "$SELECTION" | cliphist decode | wl-copy
+
+    if [[ $RET == 10 ]]; then
+        need wtype
+        sleep 0.15   # let focus return to the previous window
+        wl-paste -n | wtype -
+    fi
+else
+    need clipmenu; need rofi
+
+    # clipmenu hides rofi's exit status, so run rofi through a tiny wrapper that
+    # records it (to tell Enter from Shift+Enter) and always reports success.
+    tmp=$(mktemp -d) || exit 1
+    trap 'rm -rf "$tmp"' EXIT
+    cat >"$tmp/launcher" <<EOF
+#!/bin/sh
+rofi "\$@"
+echo "\$?" >"$tmp/rc"
+exit 0
+EOF
+    chmod +x "$tmp/launcher"
+
+    CM_LAUNCHER="$tmp/launcher" CM_OUTPUT_CLIP=1 \
+        clipmenu "${theme_args[@]}" -dmenu -sync \
+                 -kb-accept-alt "" -kb-custom-1 "Shift+Return" >/dev/null
+
+    RET=$(cat "$tmp/rc" 2>/dev/null)
+
+    if [[ $RET == 10 ]]; then
+        need xdotool
+        sleep 0.15
+        if command -v xclip >/dev/null 2>&1; then
+            xclip -selection clipboard -o
+        else
+            xsel -ob
+        fi | xdotool type --clearmodifiers --file -
+    fi
+fi

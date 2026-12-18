@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+
+# wallpaper picker menu for use with pywal - shows a thumbnail grid in rofi
+
+FOLDER=~/Pictures/wallpapers/ # wallpaper folder
+SCRIPT=~/dotfiles/common/.local/bin/pywal16 # script to run after wal for refreshing programs, etc.
+
+menu () {
+	# collect images from all subdirectories
+	# we use mapfile to put the find results into an array
+	local files=()
+	mapfile -t files < <(find "$FOLDER" -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" -o -iname "*.gif" -o -iname "*.bmp" \) | sort)
+
+	[ "${#files[@]}" -gt 0 ] || { notify-send "No wallpapers found in $FOLDER"; exit 1; }
+
+	# each row: label \0 icon \x1f path  -> rofi draws the image as the icon
+	local idx
+	idx=$(
+		for i in "${!files[@]}"; do
+			# ${files[$i]##*/} gets just the filename without the path for the label
+			printf '%s\0icon\x1f%s\n' "${files[$i]##*/}" "${files[$i]}"
+		done | rofi -dmenu -i -show-icons -format i -p "Wallpaper" \
+			-theme-str '
+				window   {width: 60%;}
+				listview {columns: 4; lines: 3; spacing: 10px; fixed-columns: true;}
+				element  {orientation: vertical; padding: 8px; spacing: 6px;}
+				element-icon {size: 200px; horizontal-align: 0.5;}
+				element-text {horizontal-align: 0.5;}
+			'
+	)
+
+	# Escape / empty selection: quit quietly
+	[ -n "$idx" ] || exit 0
+
+	wal -i "${files[$idx]}" -o "$SCRIPT"
+}
+
+
+# If given arguments:
+# First argument will be used by pywal as wallpaper/dir path
+# Second will be used as theme (use wal --theme to view built-in themes)
+
+case "$#" in
+	0) menu ;;
+	1) wal -i "$1" -o "$SCRIPT";;
+	2) wal -i "$1" --theme "$2" -o "$SCRIPT";;
+	*) exit 0 ;;
+esac

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+
+case "${1:-}" in
+    --left)        BLOCK_BUTTON=1 ;;
+    --right)       BLOCK_BUTTON=3 ;;
+    --scroll-up)   BLOCK_BUTTON=4 ;;
+    --scroll-down) BLOCK_BUTTON=5 ;;
+esac
+
+# CPU temperature straight from hwmon: no `sensors` fork on every refresh
+HWMON=/sys/class/hwmon
+CPU_TEMP=""
+for hw in "$HWMON"/hwmon*; do
+    { read -r name < "$hw/name"; } 2>/dev/null || continue
+    case "$name" in
+        k10temp|coretemp|zenpower|cpu_thermal|cpu-thermal)
+            if { read -r raw < "$hw/temp1_input"; } 2>/dev/null; then
+                CPU_TEMP=$((raw / 1000))
+                break
+            fi
+            ;;
+    esac
+done
+
+if [ "$CPU_TEMP" = "N/A" ]; then
+    COLOR="#d8dee9"; CPU_ICON="󰍛 ?"
+elif [ "$CPU_TEMP" -gt 75 ]; then
+    COLOR="#bf616a"; CPU_ICON="󰀦"
+elif [ "$CPU_TEMP" -gt 65 ]; then
+    COLOR="#ebcb8b"; CPU_ICON="󰍛"
+else
+    COLOR="#a3be8c"; CPU_ICON="󰍛"
+fi
+
+echo "$CPU_ICON $CPU_TEMP°C"
+
+case $BLOCK_BUTTON in
+    1) setsid -f "${TERMINAL:-alacritty}" -e btop >/dev/null 2>&1 ;;
+    6) setsid -f "${TERMINAL:-alacritty}" -e "${EDITOR:-nvim}" "$0" >/dev/null 2>&1 ;;
+esac

@@ -1,0 +1,25 @@
+#!/bin/sh
+
+# Create a list of sinks with pretty names using pw-dump
+options=$(pw-dump | jq -r '.[] | select(.info.props["media.class"] == "Audio/Sink") | .info.props["node.description"]' | sort -u)
+
+# Let the user select a description
+selection=$(echo "$options" | rofi -dmenu -i -p "Output" -theme-str 'listview {lines: 5;}')
+
+# Escape or empty selection: quit quietly, no notification
+[ -n "$selection" ] || exit 0
+
+# Extract the corresponding sink ID
+sink_id=$(pw-dump | jq -r --arg desc "$selection" '.[] | select(.info.props["media.class"] == "Audio/Sink" and .info.props["node.description"] == $desc) | .id' | head -n 1)
+
+# Set the selected sink as default
+if [ -n "$sink_id" ]; then
+    if wpctl set-default "$sink_id"; then
+        notify-send "Audio switched to: $selection"
+        refresh_bar 44
+    else
+        notify-send "Audio switch failed"
+    fi
+else
+    notify-send "Audio switch failed"
+fi

@@ -13,7 +13,9 @@ case "$BLOCK_BUTTON" in
 esac
 
 # Show only a Wi-Fi strength icon.
-nmcli -t -f ACTIVE,SIGNAL dev wifi 2>/dev/null | awk -F: '
+# --rescan no: never make nmcli wait for a fresh scan (it can block for seconds);
+# timeout is a safety net so a stuck NetworkManager can't hang the bar.
+timeout 2 nmcli -t -f ACTIVE,SIGNAL dev wifi list --rescan no 2>/dev/null | awk -F: '
     $1 == "yes" {
         signal = $2
         if (signal >= 75)      icon = "󰤨"

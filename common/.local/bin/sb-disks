@@ -37,3 +37,9 @@ SPACE=$(df -h "$CURRENT_DISK" | awk 'NR==2 {print $4}')
 [ "$FORMAT" -eq 0 ] && INFO="$PERCENT" || INFO="$SPACE"
 
 echo "$ICON$INFO"
+
+# After a state-changing click/scroll, tell the bar to re-run this block now
+case "$BLOCK_BUTTON" in
+    1|4|5) refresh_bar 41 ;;
+esac
+exit 0

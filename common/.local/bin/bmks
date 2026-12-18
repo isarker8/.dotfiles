@@ -2,10 +2,14 @@
 
 # set prefered launcher
 PREFERED_LAUNCHER=rofi
+THEME="$HOME/.config/rofi/themes/bookmarks.rasi"
 # set path where urls will be stored
-URL_FILE_PATH=$HOME/.dotfiles/.bmks/
+URL_FILE_PATH=$HOME/dotfiles/.bmks/
 # name of file urls will be stored in
 URL_FILE_NAME=urls
+URL_FILE="${URL_FILE_PATH%/}/$URL_FILE_NAME"
+# browser used to open bookmarks ($BROWSER may contain arguments)
+BROWSER=${BROWSER:-xdg-open}
 
 show_usage() {
 	printf "bmks: unix bookmark management that sucks less
@@ -32,7 +36,7 @@ If you would prefer to have your bookmarks stored in alternate location there ar
 bmks_add() {
 	if [ -z "$url" ]; then
 		case $PREFERED_LAUNCHER in
-			rofi)  url=$(rofi -dmenu -i -p 'URL' -theme-str 'listview {lines: 0;}' < /dev/null) ;;
+			rofi)  url=$(rofi -dmenu -i -p 'URL' -theme $THEME < /dev/null) ;;
 			fzf)   printf "URL: "; read url ;;
 		esac
 	fi
@@ -40,7 +44,7 @@ bmks_add() {
 	[ -z "$url" ] && printf "Error: url must be provided\n\n" && show_usage && exit 0
 
 	if [ "$PREFERED_LAUNCHER" = "rofi" ]; then
-		description=$(rofi -dmenu -i -p 'Description (optional)' -theme-str 'listview {lines: 0;}' < /dev/null)
+		description=$(rofi -dmenu -i -p 'Description (optional)' -theme $THEME < /dev/null)
 	else
 		printf "Description: "
 		read description
@@ -65,28 +69,37 @@ bmks_lines() {
 
 bmks_del() {
 	bmks_check
-	local lines=$(bmks_lines)
+	local lines selection
+	lines=$(bmks_lines)
 	case $PREFERED_LAUNCHER in
-		rofi) sed -i "/$(cat $URL_FILE_PATH/$URL_FILE_NAME | sort | rofi -dmenu -i -p '󰧎 Delete Bookmark' -theme-str "listview {lines: $lines; columns: 2;}" )/d" $URL_FILE_PATH/$URL_FILE_NAME ;;
-		fzf) sed -i "/$(cat $URL_FILE_PATH/$URL_FILE_NAME | sort | fzf)/d" $URL_FILE_PATH/$URL_FILE_NAME ;;
+		rofi) selection=$(sort "$URL_FILE" | rofi -dmenu -i -p '󰧎 Delete Bookmark' -theme $THEME) ;;
+		fzf)  selection=$(sort "$URL_FILE" | fzf) ;;
 	esac
+	[ -n "$selection" ] || return 0
+	# exact-line delete (URLs contain '/', '&', '.' ... which break sed patterns)
+	grep -vxF -- "$selection" "$URL_FILE" > "$URL_FILE.tmp"
+	mv "$URL_FILE.tmp" "$URL_FILE"
 }
 
 bmks_display() {
 	bmks_check
-	local lines=$(bmks_lines)
+	local lines selection
+	lines=$(bmks_lines)
 	case $PREFERED_LAUNCHER in
-		rofi) cat $URL_FILE_PATH/$URL_FILE_NAME | sort | rofi -dmenu -i -p '󰃀 Bookmark' -theme-str "listview {lines: $lines; columns: 2;}" | awk -F' :: ' '{print $NF}' | xargs -I '{}' $BROWSER {} ;;
-		fzf) cat $URL_FILE_PATH/$URL_FILE_NAME | sort | fzf | awk -F' :: ' '{print $NF}' | xargs -I '{}' $BROWSER {} ;;
+		rofi) selection=$(sort "$URL_FILE" | rofi -dmenu -i -p '󰃀 Bookmark' -theme $THEME) ;;
+		fzf)  selection=$(sort "$URL_FILE" | fzf) ;;
 	esac
+	[ -n "$selection" ] || return 0
+	# $BROWSER intentionally unquoted so "firefox --private-window" works
+	setsid $BROWSER "${selection##* :: }" >/dev/null 2>&1 &
 }
 
 bmks_check() {
 	[ ! -s $URL_FILE_PATH/$URL_FILE_NAME ] && printf "Error: No bookmarks found to display. Try adding some!\n\n" && show_usage && exit 0
 }
 
-[ ! -d $URL_FILE_PATH ] && mkdir $URL_FILE_PATH
-[ ! -f $URL_FILE_PATH/$URL_FILE_NAME ] && touch $URL_FILE_PATH/$URL_FILE_NAME
+mkdir -p "$URL_FILE_PATH"
+[ -f "$URL_FILE" ] || touch "$URL_FILE"
 
 case "$1" in
 	"help") show_usage ;;

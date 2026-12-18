@@ -1,0 +1,34 @@
+#!/usr/bin/env sh
+# Usage: refresh_bar <raw_signal_number>
+# Signals whichever bar is running: dwmblocks (X11) or mangobar (Wayland/mango).
+#
+# dwmblocks takes the raw number. mangobar's "signal": N means SIGRTMIN+N, so the
+# raw number is converted by subtracting SIGRTMIN (34 on glibc).
+#
+# Safety: a realtime signal that no module listens for kills mangobar (the default
+# action is "terminate"), so it is only sent when config.jsonc has a matching
+# "signal": N entry.
+
+sig="${1:-}"
+[ -n "$sig" ] || exit 0
+case "$sig" in *[!0-9]*) exit 0 ;; esac
+
+RTMIN=34
+CFG="${MANGOBAR_CONFIG:-$HOME/.config/mangobar/config.jsonc}"
+
+# dwmblocks takes the raw number
+if pids=$(pgrep -x dwmblocks 2>/dev/null) && [ -n "$pids" ]; then
+    for pid in $pids; do
+        kill "-$sig" "$pid" 2>/dev/null && break
+    done
+fi
+
+# mangobar: pkill wants the signal as its first argument
+if [ "$sig" -ge "$RTMIN" ]; then
+    rel=$((sig - RTMIN))
+    if grep -Eq "\"signal\"[[:space:]]*:[[:space:]]*$rel([^0-9]|\$)" "$CFG" 2>/dev/null; then
+        pkill "-RTMIN+$rel" -x mangobar 2>/dev/null
+    fi
+fi
+
+exit 0

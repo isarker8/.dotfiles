@@ -15,10 +15,14 @@ ln -sf ~/.cache/wal/qtct-colors.conf ~/.config/qt5ct/colors/wal.conf
 ln -sf ~/.cache/wal/qtct-colors.conf ~/.config/qt6ct/colors/wal.conf
 
 # Reload Xresources database with pywal colors
-#ln -sf ~/.cache/wal/colors.Xresources ~/.Xresources
-#xrdb -merge ~/.cache/wal/colors.Xresources
+ln -sf ~/.cache/wal/colors.Xresources ~/.Xresources
+xrdb -merge ~/.cache/wal/colors.Xresources
 
 # refreshing with xrdb
-#xdotool key --clearmodifiers super+BackSpace
+xdotool key --clearmodifiers super+BackSpace
+
+# Reload mangobar
+pkill waybar;
+waybar &
 
 notify-send "Wallpaper and colourscheme changed"

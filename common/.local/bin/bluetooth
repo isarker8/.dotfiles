@@ -6,29 +6,25 @@
 # make sure bluetoothd is running
 # rc-update add bluetoothd default && rc-service bluetoothd start
 
+THEME="$HOME/.config/rofi/themes/wifi-bluetooth.rasi"
+
 refresh() {
-    refresh_bar 40
+    if command -v refresh_bar >/dev/null 2>&1; then
+        refresh_bar 40
+    elif [[ -n ${WAYLAND_DISPLAY-} ]]; then
+        pkill -40 -x waybar
+    else
+        pkill -40 -x dwmblocks
+    fi
 }
 
-usage() {
-echo "
-USAGE: ./bluetooth_selector.sh [OPTIONS]
-  Quick bluetooth menu using bluetoothctl and your choice of rofi or peco
-
-OPTIONS:
-  -r	rofi, depends on X (-d still works as an alias)
-  -p	peco, works in a tty
-"
-exit 1
-}
-
-[ $# -eq 0 ] && usage
+[ $# -eq 0 ] && set -- -r
 
 # selector <prompt>: reads choices on stdin, prints the pick on stdout
 case $1 in
 	-r|-d) selector() {
 	        rofi -dmenu -i -matching fuzzy -p "$1" \
-	            -theme-str 'listview {lines: 10;}'
+	            -theme $THEME
 	    }
 	    ;;
 	-p) selector() { peco --initial-index 0 --prompt "$1"; }

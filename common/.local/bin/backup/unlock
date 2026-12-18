@@ -1,0 +1,8 @@
+#!/bin/sh
+
+SECRET='foqos-7f91c4e8b2a64d13a90f'
+QR='/tmp/foqos-unlock.png'
+
+qrencode -o "$QR" "$SECRET"
+feh --fullscreen --hide-pointer --borderless "$QR"
+rm -f "$QR"

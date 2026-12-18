@@ -1,0 +1,32 @@
+#!/bin/sh
+
+case "${1:-}" in
+    --left)        BLOCK_BUTTON=1 ;;
+    --right)       BLOCK_BUTTON=3 ;;
+    --scroll-up)   BLOCK_BUTTON=4 ;;
+    --scroll-down) BLOCK_BUTTON=5 ;;
+esac
+
+# Handle click events (works with dwmblocks or direct clicks)
+case "$BLOCK_BUTTON" in
+    1) setsid -f wifi -r >/dev/null 2>&1 ;; # Left click opens your wifi menu
+esac
+
+# Show only a Wi-Fi strength icon.
+# --rescan no: never make nmcli wait for a fresh scan (it can block for seconds);
+# timeout is a safety net so a stuck NetworkManager can't hang the bar.
+timeout 2 nmcli -t -f ACTIVE,SIGNAL dev wifi list --rescan no 2>/dev/null | awk -F: '
+    $1 == "yes" {
+        signal = $2
+        if (signal >= 75)      icon = "󰤨"
+        else if (signal >= 50) icon = "󰤥"
+        else if (signal >= 25) icon = "󰤢"
+        else                   icon = "󰤟"
+        print icon
+        found = 1
+        exit
+    }
+    END {
+        if (!found) print "󰤫"
+    }
+'

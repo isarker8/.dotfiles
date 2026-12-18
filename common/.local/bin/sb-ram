@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+
+case "${1:-}" in
+    --left)        BLOCK_BUTTON=1 ;;
+    --right)       BLOCK_BUTTON=3 ;;
+    --scroll-up)   BLOCK_BUTTON=4 ;;
+    --scroll-down) BLOCK_BUTTON=5 ;;
+esac
+
+# Used memory (total - available), one awk instead of free|awk|sed
+MEM_USE=$(awk '/^MemTotal:/ {t=$2} /^MemAvailable:/ {a=$2} END {printf "%.1fG", (t-a)/1048576}' /proc/meminfo)
+echo " $MEM_USE"
+
+case $BLOCK_BUTTON in
+    1) setsid -f "${TERMINAL:-alacritty}" -e btop >/dev/null 2>&1 ;;
+    6) setsid -f "${TERMINAL:-alacritty}" -e "${EDITOR:-nvim}" "$0" >/dev/null 2>&1 ;;
+esac

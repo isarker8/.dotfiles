@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
+#
+# sb-layout - status-bar block: shows the keyboard layout, click to toggle.
+#   X11 (dwmblocks):          the click arrives as BLOCK_BUTTON
+#   Wayland (mango/mangobar): call with --left / --right / --scroll-up / --scroll-down
 
 statefile="$HOME/.cache/current-layout"
+mkdir -p "${statefile%/*}"
 
 case "${1:-}" in
     --left)        BLOCK_BUTTON=1 ;;
@@ -9,24 +14,75 @@ case "${1:-}" in
     --scroll-down) BLOCK_BUTTON=5 ;;
 esac
 
-case "$BLOCK_BUTTON" in
-    1) toggle-layout ;;
-    3) notify-send "Current layout" "$(cat "$statefile" 2>/dev/null)" ;;
+# toggle-layout may not be on the PATH of the bar process: fall back to the sibling file
+run_toggle() {
+    if command -v toggle-layout >/dev/null 2>&1; then
+        toggle-layout
+        refresh_bar 39
+    else
+        "$(dirname "$(readlink -f "$0")")/toggle-layout"
+    fi
+}
+
+# Pull the layout name out of `mmsg get keyboardlayout`. The JSON field name differs
+# between mango versions, so try the likely ones; also accept the older plain-text
+# form ("eDP-1 kb_layout us"). Prints nothing if it can't tell.
+parse_mmsg_layout() {
+    local raw="$1"
+    [ -n "$raw" ] || return 0
+    if command -v jq >/dev/null 2>&1 && printf '%s' "$raw" | jq -e . >/dev/null 2>&1; then
+        printf '%s\n' "$raw" | jq -r '
+            if type == "object" then
+                (.layout // .kb_layout // .keyboardlayout // .keyboard_layout // .name // empty)
+            elif type == "string" then .
+            else empty end' 2>/dev/null
+    else
+        printf '%s\n' "$raw" | sed -n 's/.*kb_layout[[:space:]]\{1,\}//p' | head -n 1
+    fi
+}
+
+# X11: ask the server what is really active (only meaningful for a single layout)
+x11_layout() {
+    local q
+    command -v setxkbmap >/dev/null 2>&1 || return 1
+    q=$(setxkbmap -query 2>/dev/null | awk '/^layout:/ {print $2}')
+    case "$q" in "" | *,*) return 1 ;; esac
+    printf '%s\n' "$q"
+}
+
+# Sets $layout. Always falls back to the state file instead of showing "?".
+read_layout() {
+    local raw
+    layout=""
+    if command -v mmsg >/dev/null 2>&1 && { [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; }; then
+        raw=$(mmsg get keyboardlayout 2>/dev/null) || raw=""
+        layout=$(parse_mmsg_layout "$raw")
+        case "$layout" in
+            "English (UK)"|gb|GB|en*) printf '%s\n' "gb"  > "$statefile" ;;
+            "Arabic"|ara|ar*)          printf '%s\n' "ara" > "$statefile" ;;
+            ?*)                        printf '%s\n' "$layout" > "$statefile" ;;
+        esac
+    elif [ -z "${WAYLAND_DISPLAY:-}" ]; then
+        layout=$(x11_layout) || layout=""
+    fi
+    [ -n "$layout" ] || layout=$(cat "$statefile" 2>/dev/null)
+}
+
+case "${BLOCK_BUTTON:-}" in
+    # No `exit` after the toggle: dwmblocks replaces the block text with whatever the
+    # click handler prints, so exiting silently left the block empty.
+    1) run_toggle ;;
+    3) read_layout; notify-send "Current layout" "$layout" ;;
     6) setsid -f "${TERMINAL:-alacritty}" -e "${EDITOR:-vim}" "$0" ;;
 esac
 
-if command -v mmsg >/dev/null 2>&1 && { [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; }; then
-    layout=$(mmsg get keyboardlayout 2>/dev/null | tr -d '[:space:]')
-    [ -n "$layout" ] && printf '%s\n' "$layout" > "$statefile"
-else
-    layout=$(cat "$statefile" 2>/dev/null)
-fi
+read_layout
 
 case "$layout" in
-    gb|GB|en*)
+    "English (UK)"|gb|GB|en*)
         printf " GB"
         ;;
-    ara|ar*)
+    "Arabic"|ara|ar*)
         printf " 󱌨"
         ;;
     *)

@@ -1,0 +1,103 @@
+
+/**
+ *
+ * Powermenu — Mango / Pywal theme
+ *
+ **/
+
+@import "~/.cache/wal/colors-rofi-dark.rasi"
+
+configuration {
+    show-icons: false;
+}
+
+* {
+    font: "JetBrainsMono Nerd Font, bold 12";
+}
+
+window {
+    location: north;
+    anchor: north;
+    width: 215px;
+    height: 65px;
+    margin: 0px;
+    padding: 0px;
+    border: 1px solid;
+    border-color: @color-border;
+    border-radius: 0px 0px 5px 5px;
+
+    background-color: @background;
+}
+
+mainbox {
+    enabled: true;
+    spacing: 0px;
+    margin: 0px;
+    padding: 10px;
+
+    background-color: @background;
+
+    children: ["listview"];
+}
+
+listview {
+    enabled: true;
+    lines: 5;
+
+    layout: horizontal;
+    cycle: true;
+    dynamic: true;
+    location: center;
+    anchor: center;
+
+    scrollbar: false;
+    fixed-height: true;
+    fixed-columns: true;
+
+    spacing: 15px;
+    margin: 0px;
+    padding: 0px;
+
+    border: 0px;
+    border-radius: 5px;
+
+    background-color: @background-alt;
+    text-color: @foreground;
+}
+
+element {
+    enabled: true;
+    orientation: vertical;
+    
+    location: center;
+    anchor: center;
+
+    margin: 0px;
+    padding: 7px 7px;
+
+    border: 0px;
+    border-radius: 5px;
+
+    background-color: transparent;
+    text-color: @foreground;
+
+    cursor: pointer;
+}
+
+element-text {
+    font: "JetBrainsMono Nerd Font Propo, bold 12";
+
+    background-color: transparent;
+    text-color: inherit;
+
+    cursor: inherit;
+
+    vertical-align: 0.5;
+    horizontal-align: 0.5;
+}
+
+element selected.normal {
+    background-color: @foreground;
+    text-color: @background;
+}
+

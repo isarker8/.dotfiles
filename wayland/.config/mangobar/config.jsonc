@@ -11,74 +11,80 @@
         "window"
     ],
     "modules-right": [
-        "hideclients",
-        "tray",
+        "custom/wttr",
+        "custom/sep",
         "custom/disk",
+        "custom/sep",
         "custom/temps",
-        "keyboardlayout",
+        "custom/sep",
+        "custom/kblayout",
+        "custom/sep",
         "custom/bluetooth",
+        "custom/sep",
         "custom/wifi",
+        "custom/sep",
         "backlight",
+        "custom/sep",
         "custom/volume",
+        "custom/sep",
         "custom/hijridate"
     ],
+    "window": {
+        "format": "{}",
+        "max-length": 450,
+        "on-click": "wscreenshot full"
+    },
     "workspaces": {
         "hide-empty": true,
         "pinned": [1, 2],
-        "tag-names": ["", "", "٣", "٤", "٥"],
+        "tag-names": ["", ""],
         "overview-label": "OVERVIEW",
         "on-click": "activate",
-        "on-click-right": "toggle",
-        "scroll-interval": 100,
-        "on-scroll-up": "mmsg dispatch viewtoleft_have_client",
-        "on-scroll-down": "mmsg dispatch viewtoright_have_client"
+        "on-click-right": "toggle"
     },
     "layout": {
         "format": "{}"
     },
-    "keyboardlayout": {
-        "format": "{}"
+    "custom/kblayout": {
+        "execute": "sb-layout",
+        "on-click": "setsid -f toggle-layout"
     },
     "backlight": {
         "format": "{icon} {percent}%",
         "icons": ["󰃞", "󰃟", "󰃝", "󰃝", "󰃠", "󰃠", "󰃠"],
         "scroll-step": 2
     },
-    "hideclients": {
-        "format": " {}"
-    },
-    "tray": {
-        "icon-size": 20,
-        "spacing": 10
-    },
-    "custom/power": {
-        "format": "󰣇",
-        "on-click": "powermenu"
-    },
-    "custom/wifi": {
-        "exec": "sb-wifi",
-        "interval": 5,
-        "signal": 3,
-        "on-click": "wifi -r"
-    },
-    "custom/bluetooth": {
-        "exec": "sb-bluetooth",
-        "interval": 5,
-        "signal": 6,
-        "on-click": "bluetooth -r"
-    },
     "custom/volume": {
         "exec": "sb-volume",
-        "interval": 10,
         "signal": 10,
         "on-click": "sb-volume mute",
-        "on-click-right": "audio",
+        "on-click-right": "setsid -f audio",
         "on-scroll-up": "sb-volume up",
         "on-scroll-down": "sb-volume down"
     },
+    "custom/wttr": {
+        "exec": "sb-wttr",
+        "on-click": "sb-wttr --left"
+    },
+    "custom/power": {
+        "format": "",
+        "on-click": "setsid -f powermenu"
+    },
+    "custom/wifi": {
+        "exec": "sb-wifi",
+        "interval": 10,
+        "signal": 3,
+        "on-click": "setsid -f wifi -r"
+    },
+    "custom/bluetooth": {
+        "exec": "sb-bluetooth",
+        "interval": 30,
+        "signal": 6,
+        "on-click": "setsid -f bluetooth -r"
+    },
     "custom/disk": {
         "exec": "sb-disks",
-        "interval": 10,
+        "interval": 30,
         "signal": 7,
         "on-click": "sb-disks --left",
         "on-click-right": "sb-disks --right",
@@ -93,9 +99,13 @@
     },
     "custom/hijridate": {
         "exec": "sb-date",
-        "interval": 30,
+        "interval": 5,
         "signal": 9,
         "on-click": "sb-date --left",
         "on-click-right": "sb-date --right"
+    },
+    "custom/sep": {
+        "format": " | ",
+        "interval": 0
     }
 }

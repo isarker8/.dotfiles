@@ -1,0 +1,33 @@
+
+#!/bin/sh
+
+case "${1:-}" in
+    --left)        BLOCK_BUTTON=1 ;;
+    --right)       BLOCK_BUTTON=3 ;;
+    --scroll-up)   BLOCK_BUTTON=4 ;;
+    --scroll-down) BLOCK_BUTTON=5 ;;
+esac
+
+time=$(date '+%H:%M')
+
+# Convert to Arabic-Indic numerals
+time=$(printf '%s' "$time" | awk '
+BEGIN { split("٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩", A, " ") }
+{
+    for (i = 1; i <= length($0); i++) {
+        c = substr($0, i, 1)
+        if (c ~ /[0-9]/)
+            printf "%s", A[c + 1]
+        else
+            printf "%s", c
+    }
+    print ""
+}')
+
+printf '%s\n' "$time"
+
+if [ "$BLOCK_BUTTON" = 3 ]; then
+    notify-send -t 5000 "الوقت" "$(date '+%H:%M:%S')"
+    refresh_bar 42
+fi
+

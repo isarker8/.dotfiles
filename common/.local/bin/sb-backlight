@@ -1,0 +1,64 @@
+#!/bin/sh
+
+STEP=2%
+
+refresh() {
+    refresh_bar 45
+}
+
+case "${1:-}" in
+    --left)        BLOCK_BUTTON=1 ;;
+    --right)       BLOCK_BUTTON=3 ;;
+    --scroll-up)   BLOCK_BUTTON=4 ;;
+    --scroll-down) BLOCK_BUTTON=5 ;;
+esac
+
+# Called from keybinds: backlight.sh up|down
+case "$1" in
+    up)
+        light -A "$STEP"
+        refresh
+        exit 0
+        ;;
+    down)
+        light -U "$STEP"
+        refresh
+        exit 0
+        ;;
+esac
+
+# Called from dwmblocks mouse clicks
+case "$BLOCK_BUTTON" in
+    1) notify-send "Brightness" "$(light -G | awk '{printf "%d%%", $1}')" ;;
+    3) light -S 50% ;;
+    4) light -A "$STEP" ;;
+    5) light -U "$STEP" ;;
+    6) setsid -f "$TERMINAL" -e "$EDITOR" "$0" ;;
+esac
+
+# Refresh after mouse interaction
+if [ -n "$BLOCK_BUTTON" ]; then
+    refresh
+fi
+
+# Read brightness
+percent=$(light -G | awk '{printf "%d", ($1 + 0.5)}')
+
+# Select icon
+if [ "$percent" -le 14 ]; then
+    icon="󰃞"
+elif [ "$percent" -le 28 ]; then
+    icon="󰃟"
+elif [ "$percent" -le 42 ]; then
+    icon="󰃝"
+elif [ "$percent" -le 57 ]; then
+    icon="󰃝"
+elif [ "$percent" -le 71 ]; then
+    icon="󰃠"
+elif [ "$percent" -le 85 ]; then
+    icon="󰃠"
+else
+    icon="󰃠"
+fi
+
+printf '%s %s%%\n' "$icon" "$percent"

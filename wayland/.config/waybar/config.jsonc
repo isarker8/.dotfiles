@@ -1,0 +1,138 @@
+{
+    "reload_style_on_change": true,
+    "layer": "top",
+    "spacing": 7,
+    "modules-left": [
+        "custom/power",
+        "mango/workspaces",
+        "mango/layout"
+    ],
+    "modules-center": [
+        "mango/window"
+    ],
+    "modules-right": [
+        "custom/wttr",
+        "custom/disk",
+        "custom/cpu",
+        "custom/ram",
+        "custom/kblayout",
+        "custom/bluetooth",
+        "custom/wifi",
+        "custom/backlight",
+        "custom/volume",
+        "custom/date",
+        "custom/time"
+    ],
+
+    "custom/power": {
+        "format": "",
+        "on-click": "setsid -f powermenu"
+    },
+
+    "mango/workspaces": {
+        "format": "{icon}",
+	    "format-icons": {
+	    	"active": "",
+	    	"default": "",
+	    	"urgent": "",
+	    	"empty": ""
+	    },
+	    "on-click": "activate",
+	    "on-click-right": "toggle",
+	    "overview-label": ""
+    },
+
+    "mango/layout": {
+        "format": "{icon}",
+        "format-T": "",
+        "format-S": "󰹳",
+        "format-VS": "󰹹",
+        "format-F": "",
+        "format-M": ""
+    },
+
+    "mango/window": {
+        "format": "{title}",
+        "icon": true,
+        "icon-size": 20
+    },
+
+    "custom/wttr": {
+        "exec": "sb-wttr",
+        "on-click": "setsid sb-wttr --left"
+    },
+
+    "custom/disk": {
+        "exec": "sb-disks",
+        "interval": 30,
+        "signal": 7,
+        "on-click": "sb-disks --left",
+        "on-click-right": "sb-disks --right",
+        "on-scroll-up": "sb-disks --scroll-up",
+        "on-scroll-down": "sb-disks --scroll-down"
+    },
+
+    "custom/cpu": {
+        "exec": "sb-cpu",
+        "interval": 5,
+        "on-click": "setsid sb-cpu --left"
+    },
+
+    "custom/ram": {
+        "exec": "sb-ram",
+        "interval": 5,
+        "on-click": "setsid sb-ram --left"
+    },
+
+    "custom/kblayout": {
+        "exec": "sb-layout",
+        "signal": 5,
+        "on-click": "toggle-layout"
+    },
+
+    "custom/bluetooth": {
+        "exec": "sb-bluetooth",
+        "signal": 6,
+        "on-click": "setsid -f bluetooth -r"
+    },
+
+    "custom/wifi": {
+        "exec": "sb-wifi",
+        "interval": 10,
+        "signal": 3,
+        "on-click": "setsid -f wifi -r"
+    },
+
+    "custom/backlight": {
+        "exec": "sb-backlight",
+        "signal": 11,
+        "on-click": "sb-backlight --left",
+        "on-click-right": "sb-backlight --right",
+        "on-scroll-up": "sb-backlight up",
+        "on-scroll-down": "sb-backlight down"
+    },
+
+    "custom/volume": {
+        "exec": "sb-volume",
+        "signal": 10,
+        "on-click": "sb-volume mute",
+        "on-click-right": "setsid -f pavucontrol",
+        "on-click-middle": "setsid -f audio",
+        "on-scroll-up": "sb-volume up",
+        "on-scroll-down": "sb-volume down"
+    },
+
+    "custom/date": {
+        "exec": "sb-date",
+        "signal": 9,
+        "on-click": "sb-date --left",
+        "on-click-right": "sb-date --right"
+    },
+
+    "custom/time": {
+        "exec": "sb-time",
+        "interval": 5,
+        "signal": 8,
+        "on-click-right": "sb-time --right"
+    }
+}

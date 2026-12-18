@@ -1,44 +1,61 @@
-configuration{
-    modi: ["drun", "window", "run"];
-    icon-theme: "TokyoNight-SE";
-    show-icons: true;
-    terminal: "alacritty";
-    drun-display-format: "{icon} {name}";
-    location: 0;
-    disable-history: false;
-    sidebar-mode: false;
-    display-drun: " ";
-    display-run: " ";
-    display-window: " ";
+configuration {
+	modi: "drun,filebrowser,window";
+	case-sensitive: false;
+	cycle: true;
+	normalize-match: true;
+	show-icons: true;
+	matching: "normal";
+	tokenize: true;
 
-    font: "JetBrainsMono Nerd Font 13"; 
-    case-sensitive: false;
+    kb-cancel: "Escape,MousePrimary";
+
+	/*---------- Drun settings ----------*/
+	drun-match-fields: "name,exec,generic,comment";
+	drun-display-format: "{name} \n[<span size='small'><i>{comment}</i></span>]";
+	drun-show-actions: false;
+	drun-use-desktop-cache: false;
+	drun-reload-desktop-cache: false;
+	drun {
+		parse-user:   true;
+		parse-system: true;
+    }
+
+
+	/*---------- Fallback Icon ----------*/
+	drun {
+        fallback-icon: "application-default-icon";
+	}
+
+    /*---------- Window switcher settings ----------*/
+	window-match-fields: "title,class,role,name,desktop";
+	window-command: "wmctrl -i -R {window}";
+	window-format: "{w} - {c} - {t:0}";
+	window-thumbnail: true;
+
+	
+	disable-history: false;
+
+	/*---------- Misc setting ----------*/
+	terminal: "alacritty";
+	sort: false;
+	threads: 0;
+
+	/*---------- File browser settings ----------*/
+    filebrowser {
+      show-hidden: true;
+      fallback-icon: "application-x-zerosize";
+      directories-first: true;
+      sorting-method: "mtime";
+    }
+
+	/*---------- Other settings ----------*/
+    timeout {
+      action: "kb-cancel";
+      delay:  20;
+    }
+
     
-    //adding vim keybindings
-    kb-row-up: "Up,Control+k";
-    kb-row-left: "Left,Control+h";
-    kb-row-right: "Right,Control+l";
-    kb-row-down: "Down,Control+j";
+	/* Highlight an entry under the mouse pointer */
+	hover-select: true;
 
-    kb-accept-entry: "Control+z,Control+y,Return,KP_Enter";
-
-    //fixing up
-    kb-remove-to-eol: "";
-    kb-move-char-back: "Control+b";
-    kb-remove-char-back: "BackSpace";
-    kb-move-char-forward: "Control+f";
-    kb-mode-complete: "Control+o";
-}
-
-// importing colours from wal
-@import "~/.cache/wal/colors-rofi-dark"
-
-window {
-    location: center;
-    anchor: center;
-    border: 3px;
-}
-
-listview {
-    fixed-height: false;
 }

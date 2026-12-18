@@ -4,4 +4,4 @@ set -eu
 
 . "$HOME/.local/share/private/location.env"
 
-exec redshift -l "${LAT}:${LON}" "$@"
+exec gammastep -l "${LAT}:${LON}" "$@"

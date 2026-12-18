@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+
+layout1="gb"
+name1="GB"
+
+layout2="ara"
+name2="AR"
+
+statefile="$HOME/.cache/current-layout"
+mkdir -p "$HOME/.cache"
+
+if [ ! -f "$statefile" ]; then
+    printf '%s\n' "$layout1" > "$statefile"
+fi
+
+parse_mmsg_layout() {
+    local raw="$1"
+    if command -v jq >/dev/null 2>&1; then
+        printf '%s\n' "$raw" | jq -r '.layout // empty' 2>/dev/null
+    else
+        printf '%s\n' "$raw" | sed -n 's/.*"layout"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p'
+    fi
+}
+
+normalize_layout() {
+    case "$1" in
+        "English (UK)"|gb|GB|en*) printf '%s\n' "$layout1" ;;
+        "Arabic"|ara|ar*)          printf '%s\n' "$layout2" ;;
+        *)                         printf '%s\n' "$1" ;;
+    esac
+}
+
+# Mango (Wayland) path
+if command -v mmsg >/dev/null 2>&1 && { [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; }; then
+    mmsg dispatch switch_keyboard_layout >/dev/null 2>&1
+    raw=$(mmsg get keyboardlayout 2>/dev/null)
+    layout_label=$(parse_mmsg_layout "$raw")
+    if [ -n "$layout_label" ]; then
+        norm=$(normalize_layout "$layout_label")
+        printf '%s\n' "$norm" > "$statefile"
+        case "$norm" in
+            "$layout1") notify-send "Keyboard Layout" "$name1" ;;
+            "$layout2") notify-send "Keyboard Layout" "$name2" ;;
+            *)          notify-send "Keyboard Layout" "$layout_label" ;;
+        esac
+    fi
+    refresh_bar 39
+    exit 0
+fi
+
+# dwm (X11) path
+current=$(cat "$statefile")
+
+if [ "$current" = "$layout1" ]; then
+    setxkbmap "$layout2"
+    printf '%s\n' "$layout2" > "$statefile"
+    notify-send "Keyboard Layout" "$name2"
+else
+    setxkbmap "$layout1"
+    printf '%s\n' "$layout1" > "$statefile"
+    notify-send "Keyboard Layout" "$name1"
+fi
+
+refresh_bar 39

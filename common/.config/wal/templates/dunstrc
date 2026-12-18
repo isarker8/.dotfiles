@@ -4,7 +4,7 @@
     sort = update
     width = (250, 500)
     height = (0, 750)
-    offset = (8, 45)
+    offset = (9, 9)
     padding = 5
     horizontal_padding = 5
     gap_size = 3
@@ -18,7 +18,7 @@
 
 [play_sound]
     summary = "*"
-    script = ~/.dotfiles/.config/dunst/notif.sh
+    script = ~/dotfiles/common/.config/dunst/notif.sh
 
 [urgency_low]
     foreground = "{foreground}"

@@ -24,7 +24,7 @@ xbindkeys &
 xrdb -merge ~/.Xresources &
 clipmenud &
 dwmblocks &
-dunst &
+dunst-reload.sh &
 prayer-times-private &
 setxkbmap -option caps:escape
 

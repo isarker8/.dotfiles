@@ -1,19 +1,143 @@
 #!/usr/bin/env bash
 
-choice=$(printf '%s\n' \
-    "󰐥 Shutdown" \
-    " Restart" \
-    "󰤄 Sleep" |
-    rofi -dmenu -i -p "Power" -theme-str 'listview {lines: 3;}')
+THEME="$HOME/.config/rofi/themes/powermenu.rasi"
 
-case "$choice" in
-    "󰐥 Shutdown")
-        loginctl poweroff 
-        ;;
-    " Restart")
-        loginctl reboot
-        ;;
-    "󰤄 Sleep")
-        loginctl suspend 
-        ;;
+# Options
+SHUTDOWN=''
+REBOOT=''
+LOCK=''
+SUSPEND='󰤄'
+LOGOUT='󰗽'
+
+YES=''
+NO=''
+
+# Rofi CMD
+rofi_cmd() {
+	rofi -dmenu -sync -theme "$THEME"
+}
+
+# Confirmation CMD
+confirm_cmd() {
+	rofi -theme-str 'window {location: center; anchor: center; fullscreen: false; width: 350px;}' \
+		 -theme-str 'mainbox {children: [ "message", "listview" ];}' \
+		 -theme-str 'listview {columns: 2; lines: 1;}' \
+		 -theme-str 'element-text {horizontal-align: 0.5;}' \
+		 -theme-str 'textbox {horizontal-align: 0.5;}' \
+		 -mesg 'Are you Sure?' \
+		 -p 'Confirmation' \
+		 -theme "$THEME" \
+		 -dmenu \
+         -sync
+}
+
+# Ask for confirmation
+confirm_exit() {
+	echo -e "$YES\n$NO" | confirm_cmd
+}
+
+# Pass variables to rofi dmenu
+run_rofi() {
+	echo -e "$LOCK\n$SUSPEND\n$LOGOUT\n$REBOOT\n$SHUTDOWN" | rofi_cmd
+}
+
+# Run a power action through logind (works with systemd and elogind/OpenRC)
+power() {
+	if command -v loginctl >/dev/null 2>&1; then
+		loginctl "$1"
+	else
+		systemctl "$1"
+	fi
+}
+
+# Lock the screen. If an idle daemon is listening for logind's Lock signal use
+# that; otherwise start a locker directly (Wayland and X11 lockers differ).
+lock_screen() {
+	local l
+	if pgrep -x hypridle >/dev/null || pgrep -x xss-lock >/dev/null; then
+		loginctl lock-session
+		return
+	fi
+	if [[ -n ${WAYLAND_DISPLAY-} ]]; then
+		for l in hyprlock swaylock gtklock; do
+			command -v "$l" >/dev/null 2>&1 && { setsid -f "$l" >/dev/null 2>&1; return; }
+		done
+	else
+		for l in slock i3lock xsecurelock; do
+			command -v "$l" >/dev/null 2>&1 && { setsid -f "$l" >/dev/null 2>&1; return; }
+		done
+	fi
+	loginctl lock-session
+}
+
+# End the session: ask the running WM/compositor first, then fall back to logind
+do_logout() {
+	local sid
+
+	if   [[ -n ${HYPRLAND_INSTANCE_SIGNATURE-} ]]; then
+		pkill gammastep
+		hyprctl dispatch 'hl.dsp.exit()'
+	elif [[ -n ${MANGO_INSTANCE_SIGNATURE-} ]]; then
+		mmsg dispatch quit
+	elif [[ -n ${SWAYSOCK-} ]]; then
+		swaymsg exit
+	elif [[ -n ${NIRI_SOCKET-} ]]; then
+		niri msg action quit --skip-confirmation
+	else
+		case "${DESKTOP_SESSION,,}" in
+			openbox) openbox --exit ;;
+			bspwm)   bspc quit ;;
+			i3)      i3-msg exit ;;
+			plasma*) qdbus org.kde.ksmserver /KSMServer logout 0 0 0 ;;
+			*)
+				if pgrep -x dwm >/dev/null; then
+					pkill -x dwm
+				else
+					sid=${XDG_SESSION_ID:-$(loginctl show-user "$USER" -p Display --value 2>/dev/null)}
+					[[ -n $sid ]] && loginctl terminate-session "$sid"
+				fi
+				;;
+		esac
+	fi
+}
+
+# Execute Command (asks for confirmation first)
+run_cmd() {
+	local selected
+	selected="$(confirm_exit)"
+	[[ "$selected" == "$YES" ]] || exit 0
+
+	case "$1" in
+		--shutdown) power poweroff ;;
+		--reboot)   power reboot ;;
+		--suspend)  power suspend ;;
+		--logout)   do_logout ;;
+	esac
+}
+
+# Actions
+case "${1-}" in
+	--shutdown|--reboot|--suspend|--logout)
+		run_cmd "$1"
+		;;
+	--lock)
+		lock_screen
+		;;
+	"")
+		choice="$(run_rofi)"
+		case "$choice" in
+			"$SHUTDOWN") run_cmd --shutdown ;;
+			"$REBOOT")   run_cmd --reboot ;;
+			"$LOCK")
+				sleep 0.1 # Make rofi menu disappear
+				lock_screen
+				;;
+			"$SUSPEND")  run_cmd --suspend ;;
+			"$LOGOUT")   run_cmd --logout ;;
+		esac
+		;;
+	*)
+		echo "usage: $(basename "$0") [--lock|--suspend|--logout|--reboot|--shutdown]" >&2
+		exit 1
+		;;
 esac

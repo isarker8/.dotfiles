@@ -1,28 +1,30 @@
-#!/bin/bash
+#!/usr/bin/env bash
 #
-# File: wifi_selector.sh
-# Description: Quick Wi-Fi menu using NetworkManager (nmcli) and rofi
+# wifi - quick Wi-Fi menu (NetworkManager + rofi). Works on X11 and Wayland.
+# Usage: wifi        (the old -r / -d flags are still accepted and ignored)
 
+THEME="$HOME/.config/rofi/themes/wifi-bluetooth.rasi"
+
+# Ask the status bar to redraw. Your own refresh_bar helper wins if present;
+# otherwise send the raw signal to waybar (Wayland) or dwmblocks (X11).
 refresh() {
-    refresh_bar 37
+    if command -v refresh_bar >/dev/null 2>&1; then
+        refresh_bar 37 
+    elif [[ -n ${WAYLAND_DISPLAY-} ]]; then
+        pkill -37 -x waybar
+    else
+        pkill -37 -x dwmblocks
+    fi
 }
 
-usage() {
-    echo "USAGE: $(basename "$0") -r"
-    exit 1
+# selector <prompt> [extra rofi args]: choices on stdin, pick on stdout
+selector() {
+    local prompt=$1; shift
+    local args=(-dmenu -i -matching fuzzy -p "$prompt")
+    [[ -f $THEME ]] && args+=(-theme "$THEME")
+    args+=(-theme-str 'listview {lines: 10;}')
+    rofi "${args[@]}" "$@"
 }
-
-case "$1" in
-    -r|-d)
-        selector() {
-            rofi -dmenu -i -matching fuzzy -p "$1" \
-                -theme-str 'listview {lines: 10;}'
-        }
-        ;;
-    *)
-        usage
-        ;;
-esac
 
 wifi_enabled() {
     [[ "$(nmcli radio wifi)" == "enabled" ]]
@@ -31,23 +33,45 @@ wifi_enabled() {
 scan_networks() {
     notify-send "Scanning for Wi-Fi networks..."
     nmcli device wifi rescan >/dev/null 2>&1
+    sleep 2
 }
 
-list_networks() {
-    nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY device wifi list | awk -F: '
-        $2 != "" && !seen[$2]++ {
-            marker = ($1 == "*") ? "●" : "○"
-            sec = ($4 == "") ? "OPEN" : $4
-            printf "%s %s  [%s%% | %s]\n", marker, $2, $3, sec
+# Fills NETS with "inuse<TAB>signal<TAB>security<TAB>ssid", one entry per SSID
+# (strongest AP first). SSID is the last field with escaping off, so SSIDs
+# containing ':' survive.
+NETS=()
+load_networks() {
+    local inuse signal sec ssid
+    NETS=()
+    while IFS=$'\t' read -r inuse signal sec ssid; do
+        [[ -n $ssid ]] || continue
+        NETS+=("$inuse"$'\t'"$signal"$'\t'"$sec"$'\t'"$ssid")
+    done < <(nmcli -t -e no -f IN-USE,SIGNAL,SECURITY,SSID device wifi list | awk -F: '
+        {
+            ssid = $0
+            sub(/^[^:]*:[^:]*:[^:]*:/, "", ssid)
+            if (ssid == "") next
+            if (!(ssid in sig)) {
+                order[++n] = ssid
+                sig[ssid] = $2
+                sec[ssid] = ($3 == "") ? "OPEN" : $3
+            }
+            if ($1 == "*") used[ssid] = 1
         }
-    '
+        END {
+            for (i = 1; i <= n; i++) {
+                s = order[i]
+                printf "%s\t%s\t%s\t%s\n", (s in used) ? "*" : "-", sig[s], sec[s], s
+            }
+        }')
 }
 
 connect_network() {
-    local ssid="$1" sec="$2" pass
+    local ssid=$1 sec=$2 pass had_profile=0
 
-    # If NetworkManager already has a saved profile for this SSID, connect directly
-    if nmcli -t -f NAME connection show | grep -Fxq "$ssid"; then
+    # Saved profile? Connect directly.
+    if nmcli -t -e no -f NAME connection show | grep -Fxq -- "$ssid"; then
+        had_profile=1
         notify-send "Connecting to $ssid..."
         if nmcli connection up id "$ssid" >/dev/null 2>&1; then
             notify-send "Connected to $ssid"
@@ -56,85 +80,96 @@ connect_network() {
         fi
     fi
 
+    notify-send "Connecting to $ssid..."
     if [[ "$sec" == "OPEN" ]]; then
-        notify-send "Connecting to $ssid..."
         if nmcli device wifi connect "$ssid" >/dev/null 2>&1; then
             notify-send "Connected to $ssid"
             refresh
         else
             notify-send "Failed to connect to $ssid"
         fi
+        return
+    fi
+
+    # Masked prompt; empty input / Escape cancels
+    pass=$(printf '' | selector "Password for $ssid" -password -theme-str 'listview {lines: 0;}')
+    [[ -n "$pass" ]] || return 0
+
+    # --ask reads the password from stdin, so it never shows up in `ps`
+    if printf '%s\n' "$pass" | nmcli --ask device wifi connect "$ssid" >/dev/null 2>&1; then
+        notify-send "Connected to $ssid"
+        refresh
     else
-        pass=$(printf 'exit\n' | selector "Password for $ssid")
-        [[ -z "$pass" || "$pass" == "exit" ]] && exit 0
-        notify-send "Connecting to $ssid..."
-        if nmcli device wifi connect "$ssid" password "$pass" >/dev/null 2>&1; then
-            notify-send "Connected to $ssid"
-            refresh
-        else
-            notify-send "Failed to connect to $ssid"
-        fi
+        notify-send "Failed to connect to $ssid"
+        # don't leave a profile with a wrong password behind
+        (( had_profile )) || nmcli connection delete id "$ssid" >/dev/null 2>&1
     fi
 }
 
-main() {
-    local menu pick ssid sec action
-
-    if ! wifi_enabled; then
-        pick=$(printf 'turn wifi on\nexit\n' | selector "Wi-Fi is off")
-        if [[ "$pick" == "turn wifi on" ]]; then
-            nmcli radio wifi on && notify-send "Wi-Fi enabled"
-            refresh
-        fi
-        exit 0
-    fi
-
-    menu=$(printf '%s\n' "turn wifi off" "rescan"; list_networks; printf 'exit\n')
-    pick=$(printf '%s\n' "$menu" | selector "Wi-Fi")
-
-    case "$pick" in
-        ""|exit)
-            exit 0
+# Returns 1 for "back" so the caller redraws the main menu
+network_actions() {
+    local ssid=$1 action
+    action=$(printf 'disconnect\nforget network\nback\n' | selector "$ssid")
+    case "$action" in
+        "disconnect")
+            if nmcli connection down id "$ssid" >/dev/null 2>&1; then
+                notify-send "Disconnected from $ssid"
+                refresh
+            fi
             ;;
-        "turn wifi off")
+        "forget network")
+            if nmcli connection delete id "$ssid" >/dev/null 2>&1; then
+                notify-send "Forgot $ssid"
+                refresh
+            fi
+            ;;
+        "back") return 1 ;;
+    esac
+    return 0
+}
+
+main() {
+    local menu idx n inuse signal sec ssid marker last
+
+    while true; do
+        if ! wifi_enabled; then
+            idx=$(printf 'turn wifi on\nexit\n' | selector "Wi-Fi is off" -format i)
+            if [[ "$idx" == 0 ]]; then
+                nmcli radio wifi on && notify-send "Wi-Fi enabled"
+                refresh
+            fi
+            exit 0
+        fi
+
+        load_networks
+        menu=("turn wifi off" "rescan")
+        for n in "${NETS[@]}"; do
+            IFS=$'\t' read -r inuse signal sec ssid <<<"$n"
+            [[ $inuse == "*" ]] && marker="●" || marker="○"
+            menu+=("$marker $ssid  [${signal}% | $sec]")
+        done
+        menu+=("exit")
+        last=$(( ${#menu[@]} - 1 ))
+
+        idx=$(printf '%s\n' "${menu[@]}" | selector "Wi-Fi" -format i)
+        [[ -n $idx ]] || exit 0
+
+        if   (( idx == 0 ));    then
             nmcli radio wifi off && notify-send "Wi-Fi disabled"
             refresh
-            ;;
-        "rescan")
-            scan_networks
-            main
-            ;;
-        *)
-            # Extract SSID and security from "● SSID  [85% | WPA2]"
-            ssid="${pick#* }"
-            ssid="${ssid%  \[*}"
-            sec="${pick##*| }"
-            sec="${sec%\]}"
-
-            if [[ "$pick" == "●"* ]]; then
-                action=$(printf 'disconnect\nforget network\nback\n' | selector "$ssid")
-                case "$action" in
-                    "disconnect")
-                        if nmcli connection down id "$ssid" >/dev/null 2>&1; then
-                            notify-send "Disconnected from $ssid"
-                            refresh
-                        fi
-                        ;;
-                    "forget network")
-                        if nmcli connection delete id "$ssid" >/dev/null 2>&1; then
-                            notify-send "Forgot $ssid"
-                            refresh
-                        fi
-                        ;;
-                    "back")
-                        main
-                        ;;
-                esac
+            exit 0
+        elif (( idx == 1 ));    then scan_networks
+        elif (( idx == last )); then exit 0
+        else
+            IFS=$'\t' read -r inuse signal sec ssid <<<"${NETS[idx-2]}"
+            if [[ $inuse == "*" ]]; then
+                network_actions "$ssid" || continue
             else
                 connect_network "$ssid" "$sec"
             fi
-            ;;
-    esac
+            exit 0
+        fi
+    done
 }
 
 main

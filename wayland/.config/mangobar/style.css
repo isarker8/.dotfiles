@@ -1,7 +1,7 @@
 /* MangoBar — Tokyo Night default, overridden by pywal */
 
 /* 1. Default Tokyo Night palette */
-@define-color color-bg                         #1a1b26;
+/*@define-color color-bg                         #1a1b26;
 @define-color color-fg                         #c0caf5;
 @define-color color-bg-alt                     #24283b;
 
@@ -16,6 +16,15 @@
 
 /* 2. Pywal override (must come AFTER defaults) */
 @import "~/.cache/wal/colors-mangobar.css";
+
+#custom-hijridate {
+    font-family: "IBM Plex Sans Arabic", "Cairo", "JetBrains Mono Nerd Font Propo";
+    font-weight: bold;
+    background-color: @color-bg;
+    padding: 0 7px;
+    margin: 0;
+    min-height: 0;
+}
 
 /* Global */
 * {

@@ -1,0 +1,10 @@
+#!/bin/bash
+
+THEME="$HOME/.config/rofi/themes/launcher.rasi"
+
+rofi -theme $THEME \
+     -show drun \
+     -theme-str 'entry { placeholder: "Search..."; }' \
+     -modi "drun,filebrowser" \
+     -display-drun "" \
+     -display-filebrowser "󰉋" \
