@@ -5,10 +5,7 @@
  * 
  **/
 
-@import "~/.cache/wal/colors-rofi-dark.rasi"
-
-
-configuration {
+@import "~/.cache/wal/colors-rofi.rasi"configuration {
 	drun-display-format:        "{name} \n<span size='x-small' color='grey'><i>{exec}</i></span>";
 }
 
@@ -22,7 +19,7 @@ window {
     anchor:                      east;
     padding:                     0;
     margin:                      5px;
-    border-radius:               5px;
+    border-radius: 9px;
     width:                       450px;
     height:                      100%;
     background-color:            @background;
@@ -31,7 +28,7 @@ window {
 }
 
 mainbox {
-    border-radius:               0;
+    border-radius: 9px;
     margin:                      0;
     spacing:                     10px;
     padding:                     10px;
@@ -43,7 +40,7 @@ inputbar {
     spacing:                     10px;
     margin:                      0px;
     padding:                     10px 15px;
-    border-radius:               5px;
+    border-radius: 9px;
     background-color:            @background-alt;
     color:                       @foreground;
     children:                    [ "prompt", "entry" ];
@@ -66,7 +63,7 @@ listview {
     spacing:                     5px;
     margin:                      0px;
     padding:                     10px 8px;
-    border-radius:               5px;
+    border-radius: 9px;
     background-color:            @background-alt;
     color:                       @foreground;
 }
@@ -78,15 +75,15 @@ element {
     margin:                      0px;
     padding:                     3px 10px;
     border:                      0px;
-    border-radius:               5px;
+    border-radius: 9px;
     background-color:            transparent;
     color:                       @foreground;
     cursor:                      pointer;
 }
 
 element selected.normal {
-    background-color:            @foreground;
-    text-color:                  @background;
+    background-color: @accent;
+    text-color: @background;
 }
 
 element-icon {
@@ -108,7 +105,7 @@ mode-switcher {
     enabled:                     false;
     spacing:                     8px;
     margin:                      0px;
-    border-radius:               5px;
+    border-radius: 9px;
     padding:                     8px 18px;
     background-color:            @background-alt;
     color:                       @foreground;
@@ -118,14 +115,14 @@ message {
     enabled:                     true;
     margin:                      0px;
     padding:                     0px;
-    border-radius:               0px;
+    border-radius: 9px;
     background-color:            transparent;
     color:                       @foreground;
 }
 
 textbox {
     padding:                     8px;
-    border-radius:               5px;
+    border-radius: 9px;
     background-color:            @background-alt;
     color:                       @foreground;
     placeholder-color:           @foreground;
@@ -136,7 +133,7 @@ textbox {
 
 error-message {
     padding:                     10px;
-    border-radius:               0px;
+    border-radius: 9px;
     background-color:            @background;
     color:                       @foreground;
 }
