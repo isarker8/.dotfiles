@@ -40,6 +40,11 @@ mainbox {
     children: ["listview"];
 }
 
+prompt {
+    text-color: @foreground;
+    background-color: transparent;
+}
+
 listview {
     enabled: true;
     lines: 5;
