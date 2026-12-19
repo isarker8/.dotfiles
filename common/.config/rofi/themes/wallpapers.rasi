@@ -4,9 +4,7 @@
  * 
  **/
 
-@import "~/.cache/wal/colors-rofi-dark.rasi"
-
-* {
+@import "~/.cache/wal/colors-rofi.rasi"* {
     font:               "JetBrainsMono Nerd Font, bold 12";
     margin:             0px;
     padding:            0px;
@@ -17,7 +15,7 @@
 window {
     location:           south;
     width:              750px;
-    border-radius:      5px 5px 0px 0px;
+    border-radius: 9px;
     background-color:   @background;
     border:             1px solid;
     border-color:       @color-border;
@@ -30,7 +28,7 @@ mainbox {
 inputbar {
     background-color:   @background-alt;
     spacing:            8px;
-    border-radius:      5px;
+    border-radius: 9px;
     padding:            10px 15px;
     children:           [entry];
 }
@@ -49,14 +47,14 @@ listview {
     margin:             15px 0;
     lines:              3;  
     columns:            2;  
-    border-radius:      5px;
+    border-radius: 9px;
     fixed-height:       true;
     background-color:   @background-alt;
 }
 
 element {
     padding:            0px 11px; 
-    border-radius:      5px;  
+    border-radius: 9px;  
     cursor:             pointer;
     color:              @foreground;
 }
@@ -74,7 +72,7 @@ element-icon {
 
 element selected normal,
 element selected active {
-    background-color:   @foreground;  
+    background-color: @accent;  
     foreground-color:   @background;  
-    text-color:   @background;  
+    text-color: @background;  
 }
