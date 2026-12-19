@@ -3,7 +3,7 @@
 
 disks=(/ /home)
 icons=(" " "󰋜 ")
-state="${XDG_RUNTIME_DIR:-/tmp}/dwmblocks_disk_info"
+state="/tmp/dwmblocks_disk_info"
 read -r index format < "$state" 2>/dev/null || { index=0; format=0; }
 [[ $index =~ ^[0-9]+$ ]] || index=0
 [[ $format =~ ^[0-9]+$ ]] || format=0
