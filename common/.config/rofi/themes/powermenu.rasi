@@ -5,9 +5,7 @@
  *
  **/
 
-@import "~/.cache/wal/colors-rofi-dark.rasi"
-
-configuration {
+@import "~/.cache/wal/colors-rofi.rasi"configuration {
     show-icons: false;
 }
 
@@ -24,7 +22,7 @@ window {
     padding: 0px;
     border: 1px solid;
     border-color: @color-border;
-    border-radius: 0px 0px 5px 5px;
+    border-radius: 9px;
 
     background-color: @background;
 }
@@ -59,7 +57,7 @@ listview {
     padding: 0px;
 
     border: 0px;
-    border-radius: 5px;
+    border-radius: 9px;
 
     background-color: @background-alt;
     text-color: @foreground;
@@ -76,7 +74,7 @@ element {
     padding: 7px 7px;
 
     border: 0px;
-    border-radius: 5px;
+    border-radius: 9px;
 
     background-color: transparent;
     text-color: @foreground;
@@ -97,7 +95,7 @@ element-text {
 }
 
 element selected.normal {
-    background-color: @foreground;
+    background-color: @accent;
     text-color: @background;
 }
 
