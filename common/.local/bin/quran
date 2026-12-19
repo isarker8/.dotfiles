@@ -42,6 +42,8 @@ selection=$(
 [[ "$selection" =~ ^[0-9]+$ ]] || exit 0
 (( selection < ${#files[@]} )) || exit 1
 
-# MPV is used directly rather than MPD: no daemon or library setup is needed.
+# Open one ordered playlist, starting with the selected file. This lets
+# MPRIS previous/next controls move between files in ~/Quran.
 # --no-video guarantees that MP4 recitations play as audio only.
-exec "$PLAYER" --no-video --force-window=no --audio-display=no -- "${files[selection]}"
+playlist=( "${files[@]:selection}" "${files[@]:0:selection}" )
+exec "$PLAYER" --no-video --force-window=no --audio-display=no -- "${playlist[@]}"
