@@ -6,6 +6,10 @@
 
 @import "~/.cache/wal/colors-rofi-dark.rasi"
 
+configuration {
+    show-icons: true;
+}
+
 * {
     font:               "JetBrainsMono Nerd Font, bold 12";
     margin:             0px;
