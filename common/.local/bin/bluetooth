@@ -90,7 +90,7 @@ scan_and_pair() {
     done)
     [ -z "$found" ] && { notify-send "no new bluetooth devices found"; exit 1; }
 
-    pick=$(printf '%s\n' "$found" | selector "Pair with")
+    pick=$(printf '%s\n' "$found" | selector "Choose a device to pair")
     [ -z "$pick" ] && exit 1
     mac=$(get_mac "$pick")
     name=${pick%  \[*}
@@ -133,7 +133,7 @@ main() {
     fi
 
     menu=$(printf '%s\n' "power off" "scan for new devices"; paired_menu; printf 'exit\n')
-    pick=$(printf '%s\n' "$menu" | selector "Bluetooth")
+    pick=$(printf '%s\n' "$menu" | selector "Choose a Bluetooth device or action")
 
     case "$pick" in
         ""|exit) exit 1 ;;
