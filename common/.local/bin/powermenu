@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 
+set -euo pipefail
+
 THEME="$HOME/.config/rofi/themes/powermenu.rasi"
 
-# Options
+# Menu entries
 SHUTDOWN=''
 REBOOT=''
 LOCK=''
@@ -12,132 +14,117 @@ LOGOUT='󰗽'
 YES=''
 NO=''
 
-# Rofi CMD
 rofi_cmd() {
-	rofi -dmenu -sync -p "Power" -theme "$THEME"
+    rofi -dmenu -i -p "Power" -theme "$THEME"
 }
 
-# Confirmation CMD
 confirm_cmd() {
-	rofi -theme-str 'window {location: center; anchor: center; fullscreen: false; width: 350px; height: 100px;}' \
-		 -theme-str 'mainbox {children: [ "message", "listview" ];}' \
-		 -theme-str 'listview {columns: 2; lines: 2;}' \
-		 -theme-str 'element-text {horizontal-align: 0.5;}' \
-		 -theme-str 'textbox {horizontal-align: 0.5;}' \
-		 -mesg 'Are you Sure?' \
-		 -p 'Confirmation' \
-		 -theme "$THEME" \
-		 -dmenu \
-         -sync
+    local action="$1"
+    rofi -dmenu -i -p "Confirm" \
+        -mesg "Are you sure you want to ${action}?" \
+        -theme-str 'window { location: center; anchor: center; width: 360px; height: 150px; margin: 0px; }' \
+        -theme-str 'mainbox { children: [ "inputbar", "message", "listview" ]; spacing: 8px; }' \
+        -theme-str 'listview { columns: 2; lines: 1; layout: horizontal; spacing: 12px; }' \
+        -theme "$THEME"
 }
 
-# Ask for confirmation
 confirm_exit() {
-	echo -e "$YES\n$NO" | confirm_cmd
+    printf '%s\n' "$YES" "$NO" | confirm_cmd "$1"
 }
 
-# Pass variables to rofi dmenu
 run_rofi() {
-	echo -e "$LOCK\n$SUSPEND\n$LOGOUT\n$REBOOT\n$SHUTDOWN" | rofi_cmd
+    printf '%s\n' "$LOCK" "$SUSPEND" "$LOGOUT" "$REBOOT" "$SHUTDOWN" | rofi_cmd
 }
 
-# Run a power action through logind (works with systemd and elogind/OpenRC)
+# Artix uses elogind when available; loginctl here is provided by elogind,
+# not systemctl. Fall back to the standard OpenRC power commands.
 power() {
-	if command -v loginctl >/dev/null 2>&1; then
-		loginctl "$1"
-	else
-		systemctl "$1"
-	fi
+    local action="$1"
+
+    if command -v loginctl >/dev/null 2>&1; then
+        loginctl "$action"
+        return
+    fi
+
+    case "$action" in
+        poweroff) command poweroff ;;
+        reboot)   command reboot ;;
+        suspend)
+            if command -v zzz >/dev/null 2>&1; then
+                command zzz
+            else
+                echo "Suspend requires elogind (loginctl) or zzz." >&2
+                return 1
+            fi
+            ;;
+    esac
 }
 
-# Lock the screen. If an idle daemon is listening for logind's Lock signal use
-# that; otherwise start a locker directly (Wayland and X11 lockers differ).
+# slock is the sole locker configured here (X11).
 lock_screen() {
-	local l
-	if pgrep -x hypridle >/dev/null || pgrep -x xss-lock >/dev/null; then
-		loginctl lock-session
-		return
-	fi
-	if [[ -n ${WAYLAND_DISPLAY-} ]]; then
-		for l in hyprlock swaylock gtklock; do
-			command -v "$l" >/dev/null 2>&1 && { setsid -f "$l" >/dev/null 2>&1; return; }
-		done
-	else
-		for l in slock i3lock xsecurelock; do
-			command -v "$l" >/dev/null 2>&1 && { setsid -f "$l" >/dev/null 2>&1; return; }
-		done
-	fi
-	loginctl lock-session
+    if ! command -v slock >/dev/null 2>&1; then
+        notify-send "Power menu" "slock is not installed."
+        return 1
+    fi
+
+    setsid -f slock >/dev/null 2>&1
 }
 
-# End the session: ask the running WM/compositor first, then fall back to logind
+# Keep only the two window-manager logout paths used by this setup.
 do_logout() {
-	local sid
-
-	if   [[ -n ${HYPRLAND_INSTANCE_SIGNATURE-} ]]; then
-		pkill gammastep
-		hyprctl dispatch 'hl.dsp.exit()'
-	elif [[ -n ${MANGO_INSTANCE_SIGNATURE-} ]]; then
-		mmsg dispatch quit
-	elif [[ -n ${SWAYSOCK-} ]]; then
-		swaymsg exit
-	elif [[ -n ${NIRI_SOCKET-} ]]; then
-		niri msg action quit --skip-confirmation
-	else
-		case "${DESKTOP_SESSION,,}" in
-			openbox) openbox --exit ;;
-			bspwm)   bspc quit ;;
-			i3)      i3-msg exit ;;
-			plasma*) qdbus org.kde.ksmserver /KSMServer logout 0 0 0 ;;
-			*)
-				if pgrep -x dwm >/dev/null; then
-					pkill -x dwm
-				else
-					sid=${XDG_SESSION_ID:-$(loginctl show-user "$USER" -p Display --value 2>/dev/null)}
-					[[ -n $sid ]] && loginctl terminate-session "$sid"
-				fi
-				;;
-		esac
-	fi
+    if [[ -n ${MANGO_INSTANCE_SIGNATURE-} ]]; then
+        mmsg dispatch quit
+    elif [[ -n ${I3SOCK-} ]] || [[ ${DESKTOP_SESSION-} == i3 ]] || pgrep -x i3 >/dev/null 2>&1; then
+        i3-msg exit
+    else
+        notify-send "Power menu" "Could not identify MangoWC or i3 session."
+        return 1
+    fi
 }
 
-# Execute Command (asks for confirmation first)
 run_cmd() {
-	local selected
-	selected="$(confirm_exit)"
-	[[ "$selected" == "$YES" ]] || exit 0
+    local option="$1"
+    local action="$2"
+    local selected
 
-	case "$1" in
-		--shutdown) power poweroff ;;
-		--reboot)   power reboot ;;
-		--suspend)  power suspend ;;
-		--logout)   do_logout ;;
-	esac
+    selected="$(confirm_exit "$action")"
+    [[ "$selected" == "$YES" ]] || return 0
+
+    case "$option" in
+        --shutdown) power poweroff ;;
+        --reboot)   power reboot ;;
+        --suspend)  power suspend ;;
+        --logout)   do_logout ;;
+    esac
 }
 
-# Actions
 case "${1-}" in
-	--shutdown|--reboot|--suspend|--logout)
-		run_cmd "$1"
-		;;
-	--lock)
-		lock_screen
-		;;
-	"")
-		choice="$(run_rofi)"
-		case "$choice" in
-			"$SHUTDOWN") run_cmd --shutdown ;;
-			"$REBOOT")   run_cmd --reboot ;;
-			"$LOCK")
-				sleep 0.1 # Make rofi menu disappear
-				lock_screen
-				;;
-			"$SUSPEND")  run_cmd --suspend ;;
-			"$LOGOUT")   run_cmd --logout ;;
-		esac
-		;;
-	*)
-		echo "usage: $(basename "$0") [--lock|--suspend|--logout|--reboot|--shutdown]" >&2
-		exit 1
-		;;
+    --shutdown|--reboot|--suspend|--logout)
+        case "$1" in
+            --shutdown) run_cmd "$1" "shut down" ;;
+            --reboot)   run_cmd "$1" "reboot" ;;
+            --suspend)  run_cmd "$1" "suspend" ;;
+            --logout)   run_cmd "$1" "log out" ;;
+        esac
+        ;;
+    --lock)
+        lock_screen
+        ;;
+    "")
+        choice="$(run_rofi)"
+        case "$choice" in
+            "$SHUTDOWN") run_cmd --shutdown "shut down" ;;
+            "$REBOOT")   run_cmd --reboot "reboot" ;;
+            "$LOCK")
+                sleep 0.1
+                lock_screen
+                ;;
+            "$SUSPEND")  run_cmd --suspend "suspend" ;;
+            "$LOGOUT")   run_cmd --logout "log out" ;;
+        esac
+        ;;
+    *)
+        echo "usage: $(basename "$0") [--lock|--suspend|--logout|--reboot|--shutdown]" >&2
+        exit 1
+        ;;
 esac
