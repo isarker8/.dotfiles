@@ -1,64 +1,21 @@
 #!/bin/sh
-
 STEP=2%
 
-refresh() {
-    refresh_bar 45
-}
-
-case "${1:-}" in
-    --left)        BLOCK_BUTTON=1 ;;
-    --right)       BLOCK_BUTTON=3 ;;
-    --scroll-up)   BLOCK_BUTTON=4 ;;
-    --scroll-down) BLOCK_BUTTON=5 ;;
+case ${1:-} in
+    up) light -A "$STEP"; refresh_bar 45; exit ;;
+    down) light -U "$STEP"; refresh_bar 45; exit ;;
+    --left) notify-send "Brightness" "$(light -G | awk '{printf "%d%%", $1}')" ;;
+    --right) light -S 50% ;;
+    --scroll-up) light -A "$STEP" ;;
+    --scroll-down) light -U "$STEP" ;;
 esac
 
-# Called from keybinds: backlight.sh up|down
-case "$1" in
-    up)
-        light -A "$STEP"
-        refresh
-        exit 0
-        ;;
-    down)
-        light -U "$STEP"
-        refresh
-        exit 0
-        ;;
+percent=$(light -G | awk '{printf "%d", $1 + 0.5}')
+case $percent in
+    [0-9]|1[0-4]) icon=󰃞 ;;
+    1[5-9]|2[0-8]) icon=󰃟 ;;
+    *) if [ "$percent" -le 57 ]; then icon=󰃝; else icon=󰃠; fi ;;
 esac
 
-# Called from dwmblocks mouse clicks
-case "$BLOCK_BUTTON" in
-    1) notify-send "Brightness" "$(light -G | awk '{printf "%d%%", $1}')" ;;
-    3) light -S 50% ;;
-    4) light -A "$STEP" ;;
-    5) light -U "$STEP" ;;
-    6) setsid -f "$TERMINAL" -e "$EDITOR" "$0" ;;
-esac
-
-# Refresh after mouse interaction
-if [ -n "$BLOCK_BUTTON" ]; then
-    refresh
-fi
-
-# Read brightness
-percent=$(light -G | awk '{printf "%d", ($1 + 0.5)}')
-
-# Select icon
-if [ "$percent" -le 14 ]; then
-    icon="󰃞"
-elif [ "$percent" -le 28 ]; then
-    icon="󰃟"
-elif [ "$percent" -le 42 ]; then
-    icon="󰃝"
-elif [ "$percent" -le 57 ]; then
-    icon="󰃝"
-elif [ "$percent" -le 71 ]; then
-    icon="󰃠"
-elif [ "$percent" -le 85 ]; then
-    icon="󰃠"
-else
-    icon="󰃠"
-fi
-
+case ${1:-} in --right|--scroll-up|--scroll-down) refresh_bar 45 ;; esac
 printf '%s %s%%\n' "$icon" "$percent"
