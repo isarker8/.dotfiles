@@ -24,7 +24,7 @@ window {
 
 mainbox {
     padding:                12px;
-    children:               ["listview", "inputbar"];
+    children:               ["inputbar", "listview"];
 }
 
 prompt {
