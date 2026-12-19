@@ -28,7 +28,13 @@ case "${mode,,}" in
     window*)
         need grim jq
         if [[ -n ${MANGO_INSTANCE_SIGNATURE:-} ]]; then
-            geom=$(mmsg get focusing-client | jq -r '(.geometry // .geom // .) | "\(.x),\(.y) \(.width // .w)x\(.height // .h)"')
+            geom=$(mmsg get focusing-client | jq -r '
+                (.geometry // .geom // .) as $g
+                | [($g.x // $g.at[0]), ($g.y // $g.at[1]),
+                   ($g.width // $g.w // $g.size[0]),
+                   ($g.height // $g.h // $g.size[1])] as $v
+                | select($v | all(. != null))
+                | "\($v[0] | floor),\($v[1] | floor) \($v[2] | floor)x\($v[3] | floor)"')
         elif [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
             geom=$(hyprctl activewindow -j | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')
         elif [[ -n ${SWAYSOCK:-} ]]; then
