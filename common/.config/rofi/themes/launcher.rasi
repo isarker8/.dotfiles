@@ -5,7 +5,9 @@
  * 
  **/
 
-@import "~/.cache/wal/colors-rofi.rasi"configuration {
+@import "~/.cache/wal/colors-rofi.rasi"
+
+configuration {
     show-icons:                 true;
 	drun-display-format:        "{name} \n<span size='x-small' color='grey'><i>{exec}</i></span>";
 }
