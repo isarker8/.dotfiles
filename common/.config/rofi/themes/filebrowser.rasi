@@ -5,9 +5,7 @@
  * 
  **/
 
-@import "~/.cache/wal/colors-rofi-dark.rasi"
-
-configuration {
+@import "~/.cache/wal/colors-rofi.rasi"configuration {
     show-icons:                 true;
 }
 
@@ -20,7 +18,7 @@ window {
     location:                   north;
     width:                      1920px;
     margin:                     13px;
-    border-radius:              5px;
+    border-radius: 9px;
     background-color:           @background;
 }
 
@@ -40,7 +38,7 @@ inputbar {
     spacing:                    0;
     margin:                     0;
     padding:                    0;
-    border-radius:              5px;
+    border-radius: 9px;
     background-color:           @background-alt;
     color:                      @foreground;
     children:                   [ "entry" ];
@@ -55,7 +53,7 @@ entry {
     padding:                    0;
     horizontal-align:           0.5;
     margin:                     0 10px;
-    border-radius:              5px;
+    border-radius: 9px;
     width:                      230px;
     placeholder:                "Search...";
     background-color:           @background-alt;
@@ -71,7 +69,7 @@ listview {
     spacing:                     10px;
     margin:                      0;
     padding:                     0;
-    border-radius:               0;
+    border-radius: 9px;
     background-color:            @background;
     color:                       @foreground;
 }
@@ -80,15 +78,15 @@ element {
     spacing:                     10px;
     margin:                      0;
     padding:                     2px 15px;
-    border-radius:               5px;
+    border-radius: 9px;
     background-color:            @background-alt;
     color:                       @foreground;
     cursor:                      pointer;
 }
 
 element selected.normal {
-    background-color:            @foreground;
-    text-color:                  @background;
+    background-color: @accent;
+    text-color: @background;
 }
 
 element-text {
