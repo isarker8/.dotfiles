@@ -22,17 +22,22 @@ Scope {
         property int interval: 0
         property string value: ""
 
-        property var arguments: []
+        property var extraArgs: []
+        property var queuedArgs: null
 
         function refresh(args) {
-            arguments = args || []
-            if (!process.running)
-                process.running = true
+            const next = args || []
+            if (process.running) {
+                queuedArgs = next
+                return
+            }
+            extraArgs = next
+            process.running = true
         }
 
         Process {
             id: process
-            command: ["/home/isarker/.local/bin/" + status.command].concat(status.arguments)
+            command: ["/home/isarker/.local/bin/" + status.command].concat(status.extraArgs)
 
             stdout: SplitParser {
                 onRead: data => status.value = data.trim()
@@ -41,6 +46,12 @@ Scope {
             onExited: (code, exitStatus) => {
                 if (code !== 0)
                     console.warn(status.command, "exited with code", code)
+                if (status.queuedArgs !== null) {
+                    const next = status.queuedArgs
+                    status.queuedArgs = null
+                    status.extraArgs = next
+                    Qt.callLater(() => process.running = true)
+                }
             }
         }
 
@@ -282,6 +293,7 @@ Scope {
                     // Overview control is separate from the workspace delegates.
                     ClickableStatus {
                         text: ""
+                        visible: Services.Mango.overviewActive
                         color: appearance.muted
                         font.family: appearance.fontFamily
                         font.pixelSize: appearance.fontSize
@@ -294,6 +306,7 @@ Scope {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.layoutGlyph(barWindow.activeLayout)
+                        visible: !Services.Mango.overviewActive
                         color: appearance.accent
                         font.family: appearance.fontFamily
                         font.pixelSize: appearance.fontSize
