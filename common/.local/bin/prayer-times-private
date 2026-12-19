@@ -4,7 +4,11 @@ set -eu
 
 . "$HOME/.local/share/private/location.env"
 
-exec prayer-times \
+# Prevent Mango from starting another copy if the previous session's process
+# is still alive after logout. The lock is released automatically on exit.
+runtime_dir=${XDG_RUNTIME_DIR:-"$HOME/.cache"}
+exec flock -n "$runtime_dir/prayer-times-private.lock" \
+    prayer-times \
     --latitude="$LAT" \
     --longitude="$LON" \
     --no-geolocation \
