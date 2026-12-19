@@ -23,7 +23,7 @@ while IFS= read -r -d '' file; do
     files+=("$file")
     labels+=("${file#"$QURAN_DIR"/}")
 done < <(
-    find "$QURAN_DIR" -type f \\( -iname '*.mp3' -o -iname '*.m4a' -o -iname '*.mp4' \\) -print0 | sort -z
+    find "$QURAN_DIR" -type f \( -iname '*.mp3' -o -iname '*.m4a' -o -iname '*.mp4' \) -print0 | sort -z
 )
 
 if (("${#files[@]}" == 0)); then
