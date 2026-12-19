@@ -46,11 +46,11 @@ inputbar {
     border-radius: 9px;
     background-color:       @background-alt;
     text-color:             @foreground;
-    children:               [ "entry" ];
+    children:               [ "prompt", "entry" ];
 }
 
 entry {
-    placeholder:            "Search...";
+    placeholder:            "Search clipboard history...";
     background-color:       inherit;
     text-color:             inherit;
 }
