@@ -27,6 +27,11 @@ mainbox {
     children:               ["listview", "inputbar"];
 }
 
+prompt {
+    text-color: @foreground;
+    background-color: transparent;
+}
+
 inputbar {
     border-radius: 9px;
     padding:                10px 15px;
