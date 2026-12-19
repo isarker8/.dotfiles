@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Quran audio picker: choose a recitation from ~/Quran and play audio only.
+
+set -euo pipefail
+
+QURAN_DIR=${QURAN_DIR:-"$HOME/Quran"}
+THEME="$HOME/.config/rofi/themes/quran.rasi"
+PLAYER=${QURAN_PLAYER:-mpv}
+
+if ! command -v "$PLAYER" >/dev/null 2>&1; then
+    notify-send "Quran player" "mpv is not installed. Install it with: sudo pacman -S mpv"
+    exit 1
+fi
+
+if [[ ! -d "$QURAN_DIR" ]]; then
+    notify-send "Quran player" "Quran folder not found: $QURAN_DIR"
+    exit 1
+fi
+
+declare -a files=()
+declare -a labels=()
+while IFS= read -r -d '' file; do
+    files+=("$file")
+    labels+=("${file#"$QURAN_DIR"/}")
+done < <(
+    find "$QURAN_DIR" -type f \(
+        -iname '*.mp3' -o -iname '*.m4a' -o -iname '*.mp4'
+    \) -print0 | sort -z
+)
+
+if (("${#files[@]}" == 0)); then
+    notify-send "Quran player" "No MP3, M4A or MP4 files found in $QURAN_DIR"
+    exit 1
+fi
+
+selection=$(
+    printf '%s\n' "${labels[@]}" |
+        rofi -dmenu -i -no-sort -format i \
+            -p "Choose a recitation" \
+            -mesg "Audio only • ~/Quran" \
+            -theme "$THEME"
+) || exit 0
+
+[[ "$selection" =~ ^[0-9]+$ ]] || exit 0
+(( selection < ${#files[@]} )) || exit 1
+
+# MPV is used directly rather than MPD: no daemon or library setup is needed.
+# --no-video guarantees that MP4 recitations play as audio only.
+exec "$PLAYER" --no-video --force-window=no --audio-display=no -- "${files[selection]}"
