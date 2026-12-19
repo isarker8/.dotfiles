@@ -19,7 +19,7 @@ window {
     location: north;
     anchor: north;
     width: 215px;
-    height: 65px;
+    height: 60px;
     margin: 0px;
     padding: 0px;
     border: 1px solid;

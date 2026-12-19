@@ -8,12 +8,19 @@ configuration {
     tokenize: true;
 
     kb-cancel: "Escape,MousePrimary";
+    /* Vim-style navigation */
     kb-row-up: "Up,Control+k";
     kb-row-down: "Down,Control+j";
-    kb-row-left: "Left";
-    kb-row-right: "Right";
+
+    /* Vim-style mode switching */
     kb-mode-next: "Control+l";
     kb-mode-previous: "Control+h";
+
+    /* Resolve conflicting default bindings */
+    kb-accept-entry: "Return,KP_Enter";
+    kb-remove-char-back: "BackSpace,Shift+BackSpace";
+    kb-remove-to-eol: "Alt+k";
+    kb-mode-complete: "Alt+l";
 
     drun-match-fields: "name,exec,generic,comment";
     drun-display-format: "{name} \n[<span size='small'><i>{comment}</i></span>]";
