@@ -5,7 +5,7 @@
 
 configuration {
     show-icons: true;
-    drun-display-format: "{name} \\n<span size='x-small' color='grey'><i>{exec}</i></span>";
+    drun-display-format: "{name} \n<span size='x-small' color='grey'><i>{exec}</i></span>";
 }
 
 * {
@@ -65,7 +65,7 @@ listview {
     padding: 10px 8px;
     border: 0px;
     border-radius: 9px;
-    background-color: @background-alt;
+    background-color: @background;
     text-color: @foreground;
 }
 
