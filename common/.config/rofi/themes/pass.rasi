@@ -23,6 +23,8 @@ mainbox {
 }
 
 inputbar {
+    children: ["prompt", "entry"];
+    spacing: 10px;
     padding: 9px 12px;
     border: 0px;
     border-radius: 9px;
@@ -30,10 +32,17 @@ inputbar {
     text-color: @foreground;
 }
 
-prompt, entry {
+prompt {
+    enabled: true;
     background-color: transparent;
     text-color: @foreground;
-    placeholder-color: @foreground;
+}
+
+entry {
+    background-color: transparent;
+    text-color: @foreground;
+    placeholder: "Search password entries...";
+    placeholder-color: @muted;
 }
 
 listview {
