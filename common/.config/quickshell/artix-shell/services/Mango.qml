@@ -8,10 +8,24 @@ QtObject {
     id: root
 
     property var allTags: []
+    property bool overviewActive: false
 
     property string focusedTitle: ""
     property string focusedAppId: ""
     property string focusedMonitor: ""
+
+    function findOverview(value) {
+        if (Array.isArray(value))
+            return value.some(item => root.findOverview(item))
+        if (value && typeof value === "object") {
+            if (Array.isArray(value.active_tags)
+                    && value.active_tags.length === 1
+                    && Number(value.active_tags[0]) === 0)
+                return true
+            return Object.keys(value).some(key => root.findOverview(value[key]))
+        }
+        return false
+    }
 
     property Process tagsProcess: Process {
         command: ["mmsg", "watch", "all-tags"]
@@ -20,8 +34,10 @@ QtObject {
             onRead: data => {
                 try {
                     const event = JSON.parse(data)
-                    if (event.all_tags !== undefined)
+                    if (event.all_tags !== undefined) {
                         root.allTags = event.all_tags
+                        root.overviewActive = root.findOverview(event.all_tags)
+                    }
                 } catch (error) {
                     console.warn("MangoWM tags JSON:", error)
                 }
