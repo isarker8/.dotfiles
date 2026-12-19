@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+outdir="${2:-$HOME/Pictures/screenshots}"
+mkdir -p "$outdir"
+tmp=$(mktemp --suffix=.png)
+trap 'rm -f "$tmp"' EXIT
+theme="$HOME/.config/rofi/themes/screenshot.rasi"
+
+need() { command -v "$1" >/dev/null 2>&1 || { notify-send "Screenshot" "Missing dependency: $1"; exit 1; }; }
+copy_image() { xclip -selection clipboard -t image/png -i "$tmp"; }
+
+mode="${1:-}"
+if [[ -z $mode ]]; then
+    need rofi
+    mode=$(printf 'Full screen\nWindow\nSelection\nColour' | rofi -dmenu -i -p "Screenshot" -theme "$theme") || exit 0
+fi
+
+case "${mode,,}" in
+    full*|screen*) need import; import -window root "$tmp" ;;
+    window*) need import xdotool; import -window "$(xdotool getwindowfocus -f)" "$tmp" ;;
+    selection*|select*) need import slop; geom=$(slop --tolerance=0) || exit 0; import -window root -crop "$geom" +repage "$tmp" ;;
+    colour*|color*) need import slop magick xclip; geom=$(slop --tolerance=0) || exit 0; import -window root -crop "$geom" +repage "$tmp"; hex=$(magick "$tmp" -scale 1x1! -format '#%[hex:p{0,0}]' info:); printf '%s' "${hex:0:7}" | xclip -selection clipboard; notify-send "Colour copied" "${hex:0:7}"; exit 0 ;;
+    *) exit 2 ;;
+esac
+
+copy_image
+file="$outdir/$(date +%Y-%m-%d_%H-%M-%S).png"
+cp "$tmp" "$file"
+notify-send -i "$file" "Screenshot saved" "$file"
