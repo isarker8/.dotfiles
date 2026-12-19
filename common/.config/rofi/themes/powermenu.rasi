@@ -22,7 +22,7 @@ window {
     height: 82px;
     margin: 0px;
     padding: 0px;
-    border: 1px solid;
+    border: 1px;
     border-color: @color-border;
     border-radius: 9px;
 
