@@ -1,0 +1,13 @@
+/* Pywal palette shared by all Rofi themes. */
+* {
+    background:      {background};
+    background-alt:  {color0};
+    background-sec:  {color8};
+    foreground:      {foreground};
+    accent:           {color4};
+    highlight:        {color4};
+    selected:         {color4};
+    active:           {color6};
+    urgent:           {color1};
+    color-border:     {color8};
+}
