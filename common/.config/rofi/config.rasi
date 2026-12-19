@@ -1,61 +1,53 @@
 configuration {
-	modi: "drun,filebrowser,window";
-	case-sensitive: false;
-	cycle: true;
-	normalize-match: true;
-	show-icons: true;
-	matching: "normal";
-	tokenize: true;
+    modi: "drun,filebrowser,window";
+    case-sensitive: false;
+    cycle: true;
+    normalize-match: true;
+    show-icons: true;
+    matching: "normal";
+    tokenize: true;
 
     kb-cancel: "Escape,MousePrimary";
+    kb-row-up: "Up,Control+k";
+    kb-row-down: "Down,Control+j";
+    kb-row-left: "Left,Control+h";
+    kb-row-right: "Right,Control+l";
+    kb-mode-next: "Control+Tab";
+    kb-mode-previous: "Control+Shift+Tab";
 
-	/*---------- Drun settings ----------*/
-	drun-match-fields: "name,exec,generic,comment";
-	drun-display-format: "{name} \n[<span size='small'><i>{comment}</i></span>]";
-	drun-show-actions: false;
-	drun-use-desktop-cache: false;
-	drun-reload-desktop-cache: false;
-	drun {
-		parse-user:   true;
-		parse-system: true;
-    }
+    drun-match-fields: "name,exec,generic,comment";
+    drun-display-format: "{name} \\n[<span size='small'><i>{comment}</i></span>]";
+    drun-show-actions: false;
+    drun-use-desktop-cache: false;
+    drun-reload-desktop-cache: false;
 
-
-	/*---------- Fallback Icon ----------*/
-	drun {
+    drun {
+        parse-user: true;
+        parse-system: true;
         fallback-icon: "application-default-icon";
-	}
+    }
 
-    /*---------- Window switcher settings ----------*/
-	window-match-fields: "title,class,role,name,desktop";
-	window-command: "wmctrl -i -R {window}";
-	window-format: "{w} - {c} - {t:0}";
-	window-thumbnail: true;
+    window-match-fields: "title,class,role,name,desktop";
+    window-command: "wmctrl -i -R {window}";
+    window-format: "{w} - {c} - {t:0}";
+    window-thumbnail: true;
 
-	
-	disable-history: false;
+    disable-history: false;
+    terminal: "alacritty";
+    sort: false;
+    threads: 0;
 
-	/*---------- Misc setting ----------*/
-	terminal: "alacritty";
-	sort: false;
-	threads: 0;
-
-	/*---------- File browser settings ----------*/
     filebrowser {
-      show-hidden: true;
-      fallback-icon: "application-x-zerosize";
-      directories-first: true;
-      sorting-method: "mtime";
+        show-hidden: true;
+        fallback-icon: "application-x-zerosize";
+        directories-first: true;
+        sorting-method: "mtime";
     }
 
-	/*---------- Other settings ----------*/
     timeout {
-      action: "kb-cancel";
-      delay:  20;
+        action: "kb-cancel";
+        delay: 20;
     }
 
-    
-	/* Highlight an entry under the mouse pointer */
-	hover-select: true;
-
+    hover-select: true;
 }
