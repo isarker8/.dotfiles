@@ -10,7 +10,7 @@ configuration {
 
 window {
     width: 360px;
-    border: 1px solid;
+    border: 1px;
     border-color: @color-border;
     border-radius: 9px;
     padding: 12px;
@@ -30,7 +30,7 @@ inputbar {
 }
 
 prompt {
-    enabled: false;
+    enabled: true;
     text-color: @foreground;
     background-color: transparent;
 }
