@@ -18,7 +18,7 @@ window {
     margin: 13px;
     border-radius: 9px;
     background-color: @background;
-    border: 1px solid;
+    border: 1px;
     border-color: @color-border;
 }
 
