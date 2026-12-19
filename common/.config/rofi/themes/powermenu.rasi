@@ -37,7 +37,7 @@ mainbox {
 
     background-color: @background;
 
-    children: ["listview"];
+    children: ["inputbar", "listview"];
 }
 
 prompt {
@@ -45,7 +45,7 @@ prompt {
     background-color: transparent;
 }
 
-listview {
+inputbar {\n    children: ["prompt"];\n    padding: 6px 8px;\n    background-color: @background-alt;\n    border-radius: 9px;\n}\n\nlistview {
     enabled: true;
     lines: 5;
 
