@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+outdir="${2:-$HOME/Pictures/screenshots}"
+mkdir -p "$outdir"
+tmp=$(mktemp --suffix=.png)
+trap 'rm -f "$tmp"' EXIT
+theme="$HOME/.config/rofi/themes/screenshot.rasi"
+
+need() { command -v "$1" >/dev/null 2>&1 || { notify-send "Screenshot" "Missing dependency: $1"; exit 1; }; }
+copy_image() { wl-copy --type image/png < "$tmp"; }
+
+mode="${1:-}"
+if [[ -z $mode ]]; then
+    need rofi
+    mode=$(printf 'Full screen\nWindow\nSelection\nColour' | rofi -dmenu -i -p "Screenshot" -theme "$theme") || exit 0
+fi
+
+case "${mode,,}" in
+    full*|screen*) need grim; grim "$tmp" ;;
+    window*)
+        need grim jq
+        if [[ -n ${MANGO_INSTANCE_SIGNATURE:-} ]]; then
+            geom=$(mmsg get focusing-client | jq -r '(.geometry // .geom // .) | "\(.x),\(.y) \(.width // .w)x\(.height // .h)"')
+        elif [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+            geom=$(hyprctl activewindow -j | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')
+        elif [[ -n ${SWAYSOCK:-} ]]; then
+            geom=$(swaymsg -t get_tree | jq -r '[.. | objects | select(.focused? == true)] | first | .rect | "\(.x),\(.y) \(.width)x\(.height)"')
+        else
+            notify-send "Screenshot" "Window capture is not configured for this compositor"; exit 1
+        fi
+        grim -g "$geom" "$tmp"
+        ;;
+    selection*|select*) need grim slurp; geom=$(slurp) || exit 0; grim -g "$geom" "$tmp" ;;
+    colour*|color*)
+        need grim slurp magick wl-copy
+        geom=$(slurp) || exit 0
+        grim -g "$geom" "$tmp"
+        hex=$(magick "$tmp" -scale 1x1! -format '#%[hex:p{0,0}]' info:)
+        printf '%s' "${hex:0:7}" | wl-copy
+        notify-send "Colour copied" "${hex:0:7}"
+        exit 0
+        ;;
+    *) exit 2 ;;
+esac
+
+copy_image
+file="$outdir/$(date +%Y-%m-%d_%H-%M-%S).png"
+cp "$tmp" "$file"
+notify-send -i "$file" "Screenshot saved" "$file"
