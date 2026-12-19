@@ -330,7 +330,7 @@ Scope {
                         visible: Services.Status.trackTitle.length > 0
 
                         Text {
-                            text: Services.Status.isPlaying ? "󰏤" : "󰐊"
+                            text: ""
                             color: appearance.accent
                             font.family: appearance.fontFamily
                             font.pixelSize: 15
