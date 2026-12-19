@@ -30,7 +30,7 @@ inputbar {
 }
 
 prompt {
-    enabled: true;
+    enabled: false;
     text-color: @foreground;
     background-color: transparent;
 }

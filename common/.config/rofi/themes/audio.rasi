@@ -20,6 +20,7 @@ window {
 mainbox { spacing: 8px; background-color: transparent; }
 prompt { text-color: @foreground; background-color: transparent; }
 inputbar {
+    children: [ "prompt", "entry" ];
     padding: 8px 12px;
     border: 0px;
     border-radius: 9px;

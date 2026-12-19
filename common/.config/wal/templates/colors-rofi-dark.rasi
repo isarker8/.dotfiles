@@ -10,4 +10,5 @@
     active:          {color6};
     urgent:          {color1};
     color-border:    {color8};
+    muted:           {color8};
 }}

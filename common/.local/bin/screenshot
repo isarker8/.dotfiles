@@ -1,6 +1,0 @@
-#!/usr/bin/env bash
-# Dispatch to the native screenshot implementation.
-if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
-    exec bash "$HOME/.local/bin/screenshot-wayland" "$@"
-fi
-exec bash "$HOME/.local/bin/screenshot-x11" "$@"
