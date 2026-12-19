@@ -7,7 +7,14 @@ tmp=$(mktemp --suffix=.png)
 trap 'rm -f "$tmp"' EXIT
 theme="$HOME/.config/rofi/themes/screenshot.rasi"
 
-need() { command -v "$1" >/dev/null 2>&1 || { notify-send "Screenshot" "Missing dependency: $1"; exit 1; }; }
+need() {
+    for cmd in "$@"; do
+        command -v "$cmd" >/dev/null 2>&1 || {
+            notify-send "Screenshot" "Missing dependency: $cmd"
+            exit 1
+        }
+    done
+}
 copy_image() { wl-copy --type image/png < "$tmp"; }
 
 mode="${1:-}"
