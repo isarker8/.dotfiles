@@ -41,11 +41,11 @@ inputbar {
     spacing:            8px;
     border-radius: 9px;
     padding:            10px 15px;
-    children:           [entry];
+    children:           ["prompt", "entry"];
 }
 
 entry {
-    placeholder:        "Search...";
+    placeholder:        "Search wallpapers...";
     placeholder-color:  @foreground;
     text-color:         @foreground; 
 }
