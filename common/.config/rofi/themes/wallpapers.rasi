@@ -21,7 +21,8 @@ configuration {
 window {
     location:           south;
     width:              750px;
-    border-radius: 9px;
+    y-offset:           -10px;
+    border-radius:      9px;
     background-color:   @background;
     border:             1px;
     border-color:       @color-border;
