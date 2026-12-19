@@ -1,49 +1,35 @@
 #!/bin/sh
+sink=@DEFAULT_AUDIO_SINK@
 
-SINK="@DEFAULT_AUDIO_SINK@"
-
-refresh() {
-    refresh_bar 44
-}
-
-case "${1:-}" in
-    --left)        BLOCK_BUTTON=1 ;;
-    --right)       BLOCK_BUTTON=3 ;;
-    --scroll-up)   BLOCK_BUTTON=4 ;;
-    --scroll-down) BLOCK_BUTTON=5 ;;
+case ${1:-} in
+    up) wpctl set-volume -l 1.0 "$sink" 5%+; refresh_bar 44; exit ;;
+    down) wpctl set-volume "$sink" 5%-; refresh_bar 44; exit ;;
+    mute) wpctl set-mute "$sink" toggle; refresh_bar 44; exit ;;
 esac
 
-# Called from keybinds: volume.sh up|down|mute
-case "$1" in
-    up)   wpctl set-volume -l 1.0 "$SINK" 5%+ ; refresh ; exit 0 ;;
-    down) wpctl set-volume "$SINK" 5%- ; refresh ; exit 0 ;;
-    mute) wpctl set-mute "$SINK" toggle ; refresh ; exit 0 ;;
+action=${1:-${BLOCK_BUTTON:-}}
+case $action in
+    --left|1) wpctl set-mute "$sink" toggle ;;
+    --middle|2) notify-send "Volume" "$(wpctl get-volume "$sink" | awk '{printf "%d%%", $2 * 100}')" ;;
+    --right|3) setsid -f pavucontrol >/dev/null 2>&1 ;;
+    --scroll-up|4) wpctl set-volume -l 1.0 "$sink" 5%+ ;;
+    --scroll-down|5) wpctl set-volume "$sink" 5%- ;;
 esac
 
-# Called from dwmblocks mouse clicks
-case $BLOCK_BUTTON in
-    1) wpctl set-mute "$SINK" toggle ;;
-    2) notify-send "Volume" "$(wpctl get-volume "$SINK" | awk '{print int($2 * 100)"%"}')" ;;
-    3) setsid -f pavucontrol ;;
-    4) wpctl set-volume -l 1.0 "$SINK" 5%+ ;;
-    5) wpctl set-volume "$SINK" 5%- ;;
-    6) setsid -f "$TERMINAL" -e "$EDITOR" "$0" ;;
-esac
-
-# Read state AFTER any changes so the bar shows the new value
-vol_info=$(wpctl get-volume "$SINK")
-vol=$(echo "$vol_info" | awk '{print int($2 * 100)"%"}')
-
-# Pick an icon from the default sink's node name
-sink_name=$(wpctl inspect "$SINK" | awk -F'"' '/node.name/ {print $2; exit}')
-case "$sink_name" in
-    bluez_output.*) icon="󰋋" ;;   # bluetooth headphones/speaker
-    *hdmi*)         icon="󰍹" ;;   # monitor / HDMI audio
-    *)              icon="󰕾" ;;   # built-in speakers
-esac
-
-if echo "$vol_info" | grep -q "\[MUTED\]"; then
-    echo "󰝟"
+info=$(wpctl get-volume "$sink")
+if printf '%s' "$info" | grep -q '\[MUTED\]'; then
+    printf '󰝟\n'
 else
-    echo "$icon $vol"
+    volume=$(printf '%s\n' "$info" | awk '{printf "%d%%", $2 * 100}')
+    name=$(wpctl inspect "$sink" | awk -F'"' '/node.name/ {print $2; exit}')
+    case $name in
+        bluez_output.*) icon=󰋋 ;;
+        *hdmi*) icon=󰍹 ;;
+        *) icon=󰕾 ;;
+    esac
+    printf '%s %s\n' "$icon" "$volume"
 fi
+
+case $action in
+    --left|1|--scroll-up|4|--scroll-down|5) refresh_bar 44 ;;
+esac
