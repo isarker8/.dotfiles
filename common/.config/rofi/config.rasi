@@ -10,10 +10,10 @@ configuration {
     kb-cancel: "Escape,MousePrimary";
     kb-row-up: "Up,Control+k";
     kb-row-down: "Down,Control+j";
-    kb-row-left: "Left,Control+h";
-    kb-row-right: "Right,Control+l";
-    kb-mode-next: "Control+Tab";
-    kb-mode-previous: "Control+Shift+Tab";
+    kb-row-left: "Left";
+    kb-row-right: "Right";
+    kb-mode-next: "Control+l";
+    kb-mode-previous: "Control+h";
 
     drun-match-fields: "name,exec,generic,comment";
     drun-display-format: "{name} \\n[<span size='small'><i>{comment}</i></span>]";
