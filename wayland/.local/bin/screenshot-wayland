@@ -28,6 +28,7 @@ case "${mode,,}" in
     window*)
         need grim jq
         if [[ -n ${MANGO_INSTANCE_SIGNATURE:-} ]]; then
+            need mmsg
             geom=$(mmsg get focusing-client | jq -r '
                 (.geometry // .geom // .) as $g
                 | [($g.x // $g.at[0]), ($g.y // $g.at[1]),
@@ -36,12 +37,15 @@ case "${mode,,}" in
                 | select($v | all(. != null))
                 | "\($v[0] | floor),\($v[1] | floor) \($v[2] | floor)x\($v[3] | floor)"')
         elif [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+            need hyprctl
             geom=$(hyprctl activewindow -j | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')
         elif [[ -n ${SWAYSOCK:-} ]]; then
+            need swaymsg
             geom=$(swaymsg -t get_tree | jq -r '[.. | objects | select(.focused? == true)] | first | .rect | "\(.x),\(.y) \(.width)x\(.height)"')
         else
             notify-send "Screenshot" "Window capture is not configured for this compositor"; exit 1
         fi
+        [[ -n $geom ]] || { notify-send "Screenshot" "Could not read focused-window geometry"; exit 1; }
         grim -g "$geom" "$tmp"
         ;;
     selection*|select*) need grim slurp; geom=$(slurp) || exit 0; grim -g "$geom" "$tmp" ;;
