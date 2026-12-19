@@ -28,7 +28,8 @@ Scope {
         function refresh(args) {
             const next = args || []
             if (process.running) {
-                queuedArgs = next
+                if (args && args.length)
+                    queuedArgs = next
                 return
             }
             extraArgs = next
