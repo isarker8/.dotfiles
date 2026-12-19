@@ -20,7 +20,7 @@ copy_image() { xclip -selection clipboard -t image/png -i "$tmp"; }
 mode="${1:-}"
 if [[ -z $mode ]]; then
     need rofi
-    mode=$(printf 'Full screen\nWindow\nSelection\nColour' | rofi -dmenu -i -p "Choose a capture mode" -theme "$theme") || exit 0
+    mode=$(printf 'Full screen\nWindow\nSelection\nColour' | rofi -dmenu -i -p "Screenshot" -theme "$theme") || exit 0
 fi
 
 case "${mode,,}" in

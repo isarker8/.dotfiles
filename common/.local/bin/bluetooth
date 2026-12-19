@@ -133,7 +133,7 @@ main() {
     fi
 
     menu=$(printf '%s\n' "power off" "scan for new devices"; paired_menu; printf 'exit\n')
-    pick=$(printf '%s\n' "$menu" | selector "Choose a Bluetooth device or action")
+    pick=$(printf '%s\n' "$menu" | selector "Bluetooth:")
 
     case "$pick" in
         ""|exit) exit 1 ;;

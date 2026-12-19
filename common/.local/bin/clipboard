@@ -24,7 +24,7 @@ if [[ -n ${WAYLAND_DISPLAY-} ]]; then
     SELECTION=$(
         cliphist list | \
             rofi "${theme_args[@]}" \
-                 -dmenu -sync -display-columns 2 -p "Clipboard history" \
+                 -dmenu -sync -display-columns 2 -p "Clipboard" \
                  -kb-accept-alt "" -kb-custom-1 "Shift+Return"
     )
     RET=$?

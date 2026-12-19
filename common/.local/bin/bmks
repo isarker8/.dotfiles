@@ -36,7 +36,7 @@ If you would prefer to have your bookmarks stored in alternate location there ar
 bmks_add() {
 	if [ -z "$url" ]; then
 		case $PREFERED_LAUNCHER in
-			rofi)  url=$(rofi -dmenu -i -p 'Enter a bookmark URL' -theme $THEME < /dev/null) ;;
+			rofi)  url=$(rofi -dmenu -i -p 'Enter a bookmark URL:' -theme $THEME < /dev/null) ;;
 			fzf)   printf "URL: "; read url ;;
 		esac
 	fi
@@ -44,7 +44,7 @@ bmks_add() {
 	[ -z "$url" ] && printf "Error: url must be provided\n\n" && show_usage && exit 0
 
 	if [ "$PREFERED_LAUNCHER" = "rofi" ]; then
-		description=$(rofi -dmenu -i -p 'Enter a bookmark description (optional)' -theme $THEME < /dev/null)
+		description=$(rofi -dmenu -i -p 'Enter a bookmark description (optional):' -theme $THEME < /dev/null)
 	else
 		printf "Description: "
 		read description
@@ -72,7 +72,7 @@ bmks_del() {
 	local lines selection
 	lines=$(bmks_lines)
 	case $PREFERED_LAUNCHER in
-		rofi) selection=$(sort "$URL_FILE" | rofi -dmenu -i -p 'Choose a bookmark to delete' -theme $THEME) ;;
+		rofi) selection=$(sort "$URL_FILE" | rofi -dmenu -i -p 'Delete Bookmarks' -theme $THEME) ;;
 		fzf)  selection=$(sort "$URL_FILE" | fzf) ;;
 	esac
 	[ -n "$selection" ] || return 0
@@ -86,7 +86,7 @@ bmks_display() {
 	local lines selection
 	lines=$(bmks_lines)
 	case $PREFERED_LAUNCHER in
-		rofi) selection=$(sort "$URL_FILE" | rofi -dmenu -i -p 'Choose a bookmark' -theme $THEME) ;;
+		rofi) selection=$(sort "$URL_FILE" | rofi -dmenu -i -p 'Bookmarks' -theme $THEME) ;;
 		fzf)  selection=$(sort "$URL_FILE" | fzf) ;;
 	esac
 	[ -n "$selection" ] || return 0

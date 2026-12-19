@@ -28,8 +28,9 @@ mainbox {
 }
 
 prompt {
-    text-color: @foreground;
-    background-color: transparent;
+    enabled:                false;
+    text-color:             @foreground;
+    background-color:       transparent;
 }
 
 inputbar {
@@ -42,6 +43,7 @@ inputbar {
 
 entry {
     placeholder:            "Search bookmarks...";
+    placeholder-color:      @muted;
     text-color:             @foreground; 
 }
 
@@ -80,6 +82,6 @@ element selected active,
 element-text selected normal,
 element-text selected active 
 {
-    background-color: @accent;
+    background-color:       @accent;
     color:                  @background;
 }

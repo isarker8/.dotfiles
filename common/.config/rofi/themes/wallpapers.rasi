@@ -32,6 +32,7 @@ mainbox {
 }
 
 prompt {
+    enabled:            false;
     text-color: @foreground;
     background-color: transparent;
 }
@@ -46,7 +47,7 @@ inputbar {
 
 entry {
     placeholder:        "Search wallpapers...";
-    placeholder-color:  @foreground;
+    placeholder-color:  @muted;
     text-color:         @foreground; 
 }
 

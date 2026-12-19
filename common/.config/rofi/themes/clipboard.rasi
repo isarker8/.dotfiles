@@ -35,6 +35,7 @@ mainbox {
 }
 
 prompt {
+    enabled:                false;
     text-color: @foreground;
     background-color: transparent;
 }
@@ -51,6 +52,7 @@ inputbar {
 
 entry {
     placeholder:            "Search clipboard history...";
+    placeholder-color:      @muted;
     background-color:       inherit;
     text-color:             inherit;
 }

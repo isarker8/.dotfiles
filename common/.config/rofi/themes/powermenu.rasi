@@ -19,10 +19,10 @@ window {
     location: north;
     anchor: north;
     width: 215px;
-    height: 82px;
+    height: 60px;
     margin: 0px;
     padding: 0px;
-    border: 1px;
+    border: 1px solid;
     border-color: @color-border;
     border-radius: 9px;
 
@@ -37,7 +37,7 @@ mainbox {
 
     background-color: @background;
 
-    children: ["inputbar", "listview"];
+    children: ["listview"];
 }
 
 prompt {
@@ -45,7 +45,7 @@ prompt {
     background-color: transparent;
 }
 
-inputbar {\n    children: ["prompt"];\n    padding: 6px 8px;\n    background-color: @background-alt;\n    border-radius: 9px;\n}\n\nlistview {
+listview {
     enabled: true;
     lines: 5;
 
@@ -90,7 +90,7 @@ element {
 }
 
 element-text {
-    font: "JetBrainsMono Nerd Font Propo, bold 12";
+    font: "JetBrainsMono Nerd Font Propo, bold 11";
 
     background-color: transparent;
     text-color: inherit;

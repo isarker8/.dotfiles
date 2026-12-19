@@ -31,7 +31,7 @@ for s in "${sinks[@]}"; do
 done
 
 # -format i returns the index, so identical descriptions are still distinct
-idx=$(printf '%s\n' "${names[@]}" | rofi -dmenu -i -format i -p "Choose an audio sink" -theme "$THEME" \
+idx=$(printf '%s\n' "${names[@]}" | rofi -dmenu -i -format i -p "Audio sink:" -theme "$THEME" \
         -theme-str 'listview {lines: 5;}')
 
 # Escape or empty selection: quit quietly

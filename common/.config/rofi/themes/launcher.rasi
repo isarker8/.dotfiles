@@ -49,7 +49,7 @@ inputbar {
 prompt, entry {
     background-color: transparent;
     text-color: @foreground;
-    placeholder-color: @foreground;
+    placeholder-color: @muted;
 }
 
 listview {

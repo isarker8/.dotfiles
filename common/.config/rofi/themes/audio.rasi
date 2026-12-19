@@ -17,8 +17,17 @@ window {
     background-color: @background;
 }
 
-mainbox { spacing: 8px; background-color: transparent; }
-prompt { enabled: true; text-color: @foreground; background-color: transparent; }
+mainbox {
+    spacing: 8px;
+    background-color: transparent;
+}
+
+prompt {
+    enabled: false;
+    text-color: @foreground;
+    background-color: transparent;
+}
+
 inputbar {
     children: [ "prompt", "entry" ];
     padding: 8px 12px;
@@ -27,7 +36,14 @@ inputbar {
     background-color: @background-alt;
     text-color: @foreground;
 }
-entry { text-color: @foreground; background-color: transparent; }
+
+entry {
+    text-color: @foreground;
+    background-color: transparent;
+    placeholder:    "Choose an Audio Sink...";
+    placeholder-color:  @muted;
+}
+
 listview {
     lines: 5;
     spacing: 5px;
@@ -35,6 +51,7 @@ listview {
     border: 0px;
     background-color: transparent;
 }
+
 element {
     padding: 8px 10px;
     border: 0px;
@@ -42,8 +59,13 @@ element {
     background-color: transparent;
     text-color: @foreground;
 }
+
 element selected.normal {
     background-color: @accent;
     text-color: @background;
 }
-element-text { background-color: transparent; text-color: inherit; }
+
+element-text {
+    background-color: transparent;
+    text-color: inherit;
+}
