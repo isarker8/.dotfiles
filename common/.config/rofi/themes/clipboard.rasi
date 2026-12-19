@@ -34,6 +34,11 @@ mainbox {
     children:               ["inputbar", "listview"];
 }
 
+prompt {
+    text-color: @foreground;
+    background-color: transparent;
+}
+
 inputbar {
     spacing:                10px;
     margin:                 0 0 10px 0;
