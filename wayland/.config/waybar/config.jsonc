@@ -1,28 +1,48 @@
 {
     "reload_style_on_change": true,
     "layer": "top",
-    "spacing": 7,
-    "modules-left": [
-        "custom/power",
-        "mango/workspaces",
-        "mango/layout"
-    ],
-    "modules-center": [
-        "mango/window"
-    ],
-    "modules-right": [
-        "custom/wttr",
-        "custom/disk",
-        "custom/cpu",
-        "custom/ram",
-        "custom/kblayout",
-        "custom/bluetooth",
-        "custom/wifi",
-        "custom/backlight",
-        "custom/volume",
-        "custom/date",
-        "custom/time"
-    ],
+    "position": "top",
+    "height": 40,
+    "margin-top": 10,
+    "margin-left": 12,
+    "margin-right": 12,
+    "spacing": 0,
+
+    "modules-left": ["group/left"],
+    "modules-center": ["group/center"],
+    "modules-right": ["group/right"],
+
+    "group/left": {
+        "orientation": "horizontal",
+        "modules": [
+            "custom/power",
+            "mango/workspaces",
+            "mango/layout",
+            "custom/media"
+        ]
+    },
+
+    "group/center": {
+        "orientation": "horizontal",
+        "modules": ["mango/window"]
+    },
+
+    "group/right": {
+        "orientation": "horizontal",
+        "modules": [
+            "custom/wttr",
+            "custom/disk",
+            "custom/cpu",
+            "custom/ram",
+            "custom/kblayout",
+            "custom/bluetooth",
+            "custom/wifi",
+            "custom/backlight",
+            "custom/volume",
+            "custom/date",
+            "custom/time"
+        ]
+    },
 
     "custom/power": {
         "format": "",
@@ -31,15 +51,15 @@
 
     "mango/workspaces": {
         "format": "{icon}",
-	    "format-icons": {
-	    	"active": "",
-	    	"default": "",
-	    	"urgent": "",
-	    	"empty": ""
-	    },
-	    "on-click": "activate",
-	    "on-click-right": "toggle",
-	    "overview-label": ""
+        "format-icons": {
+            "active": "",
+            "default": "",
+            "urgent": "",
+            "empty": ""
+        },
+        "on-click": "activate",
+        "on-click-right": "toggle",
+        "overview-label": ""
     },
 
     "mango/layout": {
@@ -57,8 +77,20 @@
         "icon-size": 20
     },
 
+    "custom/media": {
+        "exec": "playerctl metadata --format='󰐊  {{artist}} — {{title}}' 2>/dev/null",
+        "exec-if": "playerctl -l >/dev/null 2>&1",
+        "interval": 2,
+        "format": "{}",
+        "max-length": 42,
+        "on-click": "playerctl play-pause",
+        "on-click-middle": "playerctl previous",
+        "on-click-right": "playerctl next"
+    },
+
     "custom/wttr": {
         "exec": "sb-wttr",
+        "interval": 1800,
         "on-click": "setsid sb-wttr --left"
     },
 
@@ -92,6 +124,7 @@
 
     "custom/bluetooth": {
         "exec": "sb-bluetooth",
+        "interval": 10,
         "signal": 6,
         "on-click": "setsid -f bluetooth -r"
     },
@@ -114,6 +147,7 @@
 
     "custom/volume": {
         "exec": "sb-volume",
+        "interval": 2,
         "signal": 10,
         "on-click": "sb-volume mute",
         "on-click-right": "setsid -f pavucontrol",
@@ -124,6 +158,7 @@
 
     "custom/date": {
         "exec": "sb-date",
+        "interval": 60,
         "signal": 9,
         "on-click": "sb-date --left",
         "on-click-right": "sb-date --right"
