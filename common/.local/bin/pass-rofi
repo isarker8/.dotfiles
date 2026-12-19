@@ -5,6 +5,7 @@ set -uo pipefail
 shopt -s nullglob
 
 prefix=${PASSWORD_STORE_DIR:-"$HOME/.password-store"}
+THEME="$HOME/.config/rofi/themes/pass.rasi"
 typeit=0
 
 [[ ${1:-} == "--type" ]] && {
@@ -130,7 +131,7 @@ find_totp() {
 
         index=$(
             printf '%s\n' "${matches[@]}" |
-            rofi -dmenu -i -p "Choose TOTP" -format i
+            rofi -dmenu -i -p "Choose TOTP" -format i -theme "$THEME"
         ) || return 1
 
         [[ "$index" =~ ^[0-9]+$ ]] || return 1
@@ -146,7 +147,7 @@ while true; do
 
     index=$(
         printf '%s\n' "${labels[@]}" |
-        rofi -dmenu -i -matching fuzzy -p "Accounts" -format i
+        rofi -dmenu -i -matching fuzzy -p "Accounts" -format i -theme "$THEME"
     ) || exit 0
 
     [[ "$index" =~ ^[0-9]+$ ]] || exit 0
@@ -196,7 +197,7 @@ while true; do
 
         action=$(
             printf '%s\n' "${actions[@]}" |
-            rofi -dmenu -i -p "$label" -format s
+            rofi -dmenu -i -p "$label" -format s -theme "$THEME"
         ) || break
 
         case "$action" in
