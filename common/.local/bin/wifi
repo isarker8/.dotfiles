@@ -151,7 +151,7 @@ main() {
         menu+=("exit")
         last=$(( ${#menu[@]} - 1 ))
 
-        idx=$(printf '%s\n' "${menu[@]}" | selector "Wi-Fi" -format i)
+        idx=$(printf '%s\n' "${menu[@]}" | selector "Choose a Wi-Fi network or action" -format i)
         [[ -n $idx ]] || exit 0
 
         if   (( idx == 0 ));    then
