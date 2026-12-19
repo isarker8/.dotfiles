@@ -1,84 +1,84 @@
 /**
- *
- * Authors:  Aditya Shakya (github: @adi1090x),
- *           CebeM1nt      (github: @cebem1nt)
- * 
- **/
-
+ * Rofi application launcher and mode switcher.
+ */
 @import "~/.cache/wal/colors-rofi-dark.rasi"
 
 configuration {
-    show-icons:                 true;
-	drun-display-format:        "{name} \n<span size='x-small' color='grey'><i>{exec}</i></span>";
+    show-icons: true;
+    drun-display-format: "{name} \\n<span size='x-small' color='grey'><i>{exec}</i></span>";
 }
 
 * {
-    font:                       "JetBrainsMono Nerd Font Propo, bold 11";
+    font: "JetBrainsMono Nerd Font Propo, bold 11";
 }
 
 window {
-    transparency:                "real";
-    location:                    center;
-    anchor:                      center;
-    padding:                     0;
-    margin:                      5px;
+    transparency: "real";
+    location: center;
+    anchor: center;
+    padding: 0;
+    margin: 5px;
     border-radius: 9px;
-    width:                       450px;
-    height:                      50%;
-    background-color:            @background;
-    border:                      1px solid;
-    border-color:                @color-border;
+    width: 450px;
+    height: 50%;
+    background-color: @background;
+    border: 1px solid;
+    border-color: @color-border;
 }
 
 mainbox {
     border-radius: 9px;
-    margin:                      0;
-    spacing:                     10px;
-    padding:                     10px;
-    background-color:            transparent;
-    children:                    [ "inputbar", "message", "listview", "mode-switcher"];
+    margin: 0;
+    spacing: 10px;
+    padding: 10px;
+    background-color: transparent;
+    children: [ "inputbar", "message", "listview", "mode-switcher" ];
 }
 
 inputbar {
-    spacing:                     10px;
-    margin:                      0px;
-    padding:                     10px 15px;
+    spacing: 10px;
+    margin: 0;
+    padding: 10px 15px;
+    border: 0px;
     border-radius: 9px;
-    background-color:            @background-alt;
-    color:                       @foreground;
-    children:                    [ "entry" ];
+    background-color: @background-alt;
+    text-color: @foreground;
+    children: [ "prompt", "entry" ];
 }
 
-entry {
-    background-color:            inherit;
-    color:                       inherit;
+prompt, entry {
+    background-color: transparent;
+    text-color: @foreground;
+    placeholder-color: @foreground;
 }
 
 listview {
-    columns:                     2;
-    dynamic:                     true;
-    scrollbar:                   true;
-    layout:                      vertical;
-    reverse:                     false;
-    fixed-height:                false;
-    fixed-columns:               false;
-    spacing:                     5px;
-    margin:                      0px;
-    padding:                     10px 8px;
+    columns: 2;
+    dynamic: true;
+    scrollbar: false;
+    layout: vertical;
+    reverse: false;
+    fixed-height: false;
+    fixed-columns: false;
+    spacing: 5px;
+    margin: 0;
+    padding: 10px 8px;
+    border: 0px;
     border-radius: 9px;
-    background-color:            @background-alt;
-    color:                       @foreground;
+    background-color: @background-alt;
+    text-color: @foreground;
 }
 
 element {
-    enabled:                     true;
-    spacing:                     8px;
-    margin:                      0px;
-    padding:                     3px 10px;
+    enabled: true;
+    spacing: 8px;
+    margin: 0;
+    padding: 3px 10px;
+    border: 0px;
     border-radius: 9px;
-    background-color:            transparent;
-    color:                       @foreground;
-    cursor:                      pointer;
+    background-color: transparent;
+    text-color: @foreground;
+    cursor: pointer;
 }
 
 element selected.normal {
@@ -87,70 +87,70 @@ element selected.normal {
 }
 
 element-icon {
-    background-color:            transparent;
-    size:                        26px;
-    margin:                      0 5px 0 0;
-    color:                       inherit;
-    cursor:                      inherit;
+    background-color: transparent;
+    size: 26px;
+    margin: 0 5px 0 0;
+    text-color: inherit;
 }
 
 element-text {
-    background-color:            transparent;
-    color:                       inherit;
-    cursor:                      inherit;
-    padding:                     10px 0;
-    vertical-align:              0.5;
+    background-color: transparent;
+    text-color: inherit;
+    padding: 10px 0;
+    vertical-align: 0.5;
 }
 
 mode-switcher {
-    enabled:                     true;
-    spacing:                     8px;
-    margin:                      0px;
+    enabled: true;
+    spacing: 8px;
+    margin: 0;
+    border: 0px;
     border-radius: 9px;
-    padding:                     8px 18px;
-    background-color:            @background-alt;
-    color:                       @foreground;
+    padding: 8px 18px;
+    background-color: @background;
+    text-color: @foreground;
 }
 
 button {
-    font:                        "JetBrainsMono Nerd Font Propo, bold 12";
-    padding:                     10px;
-    margin:                      0;
-    border:                      0px solid;
+    font: "JetBrainsMono Nerd Font Propo, bold 12";
+    padding: 10px;
+    margin: 0;
+    border: 0px;
     border-radius: 9px;
-    background-color:            @highlight;
-    color:                       inherit;
-    cursor:                      pointer;
+    background-color: @background;
+    text-color: @foreground;
+    cursor: pointer;
 }
 
 button selected {
     background-color: @accent;
-    color:                       @background;
+    text-color: @background;
 }
 
 message {
-    enabled:                     true;
-    margin:                      0px;
-    padding:                     0px;
+    enabled: true;
+    margin: 0;
+    padding: 0;
     border-radius: 9px;
-    background-color:            transparent;
-    color:                       @foreground;
+    background-color: transparent;
+    text-color: @foreground;
 }
 
 textbox {
-    padding:                     8px;
+    padding: 8px;
+    border: 0px;
     border-radius: 9px;
-    background-color:            @background-alt;
-    color:                       @foreground;
-    placeholder-color:           @foreground;
-    vertical-align:              0.5;
-    blink:                       true;
-    markup:                      true;
+    background-color: @background;
+    text-color: @foreground;
+    placeholder-color: @foreground;
+    vertical-align: 0.5;
+    blink: true;
+    markup: true;
 }
 
 error-message {
-    padding:                     10px;
+    padding: 10px;
     border-radius: 9px;
-    background-color:            @background;
-    color:                       @foreground;
+    background-color: @background;
+    text-color: @foreground;
 }
