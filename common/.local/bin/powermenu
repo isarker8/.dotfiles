@@ -14,7 +14,7 @@ NO=''
 
 # Rofi CMD
 rofi_cmd() {
-	rofi -dmenu -sync -theme "$THEME"
+	rofi -dmenu -sync -p "Power" -theme "$THEME"
 }
 
 # Confirmation CMD
