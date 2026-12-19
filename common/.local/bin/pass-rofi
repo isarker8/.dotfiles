@@ -131,7 +131,7 @@ find_totp() {
 
         index=$(
             printf '%s\n' "${matches[@]}" |
-            rofi -dmenu -i -p "Choose TOTP" -format i -theme "$THEME"
+            rofi -dmenu -i -p "Choose a TOTP entry" -format i -theme "$THEME"
         ) || return 1
 
         [[ "$index" =~ ^[0-9]+$ ]] || return 1
@@ -147,7 +147,7 @@ while true; do
 
     index=$(
         printf '%s\n' "${labels[@]}" |
-        rofi -dmenu -i -matching fuzzy -p "Accounts" -format i -theme "$THEME"
+        rofi -dmenu -i -matching fuzzy -p "Choose a password" -format i -theme "$THEME"
     ) || exit 0
 
     [[ "$index" =~ ^[0-9]+$ ]] || exit 0
@@ -197,7 +197,7 @@ while true; do
 
         action=$(
             printf '%s\n' "${actions[@]}" |
-            rofi -dmenu -i -p "$label" -format s -theme "$THEME"
+            rofi -dmenu -i -p "Choose an action" -format s -theme "$THEME"
         ) || break
 
         case "$action" in
