@@ -3,6 +3,7 @@
 # audio - pick the default audio output (PipeWire + wpctl + rofi).
 # Works on X11 and Wayland.
 
+THEME="$HOME/.config/rofi/themes/audio.rasi"
 BAR_SIGNAL=44
 
 refresh() {
@@ -30,7 +31,7 @@ for s in "${sinks[@]}"; do
 done
 
 # -format i returns the index, so identical descriptions are still distinct
-idx=$(printf '%s\n' "${names[@]}" | rofi -dmenu -i -format i -p "Output" \
+idx=$(printf '%s\n' "${names[@]}" | rofi -dmenu -i -format i -p "Output" -theme "$THEME" \
         -theme-str 'listview {lines: 5;}')
 
 # Escape or empty selection: quit quietly
