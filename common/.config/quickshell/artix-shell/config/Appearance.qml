@@ -2,7 +2,10 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-QtObject {
+Item {
+    visible: false
+    width: 0
+    height: 0
     id: root
 
     // Read pywal's generated palette. FileView watches for wallpaper/theme changes.
