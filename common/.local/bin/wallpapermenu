@@ -17,10 +17,10 @@ choose_wallpaper() {
     while IFS= read -r -d '' file; do
         files+=("$file")
     done < <(
-        find "$FOLDER" -type f \\( \
+        find "$FOLDER" -type f \( \
             -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \
             -o -iname '*.webp' -o -iname '*.gif' -o -iname '*.bmp' \
-        \\) -print0 | sort -z
+        \) -print0 | sort -z
     )
 
     if (("${#files[@]}" == 0)); then
@@ -29,7 +29,7 @@ choose_wallpaper() {
     fi
 
     selected=$(
-        printf '%s\\n' "${files[@]}" |
+        printf '%s\n' "${files[@]}" |
             rofi -dmenu -i -no-sort -format s -p "Wallpaper" -theme "$THEME"
     ) || return 0
 
