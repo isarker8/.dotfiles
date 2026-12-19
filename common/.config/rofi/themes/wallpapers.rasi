@@ -62,7 +62,7 @@ element {
     padding:            0px 11px; 
     border-radius: 9px;  
     cursor:             pointer;
-    color:              @foreground;
+    text-color:         @foreground;
 }
 
 element-text {
@@ -76,9 +76,8 @@ element-icon {
     cursor:             pointer;
 }
 
-element selected normal,
-element selected active {
+element selected.normal,
+element selected.active {
     background-color: @accent;  
-    foreground-color:   @background;  
     text-color: @background;  
 }
