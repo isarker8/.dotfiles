@@ -12,7 +12,7 @@ configuration {
 }
 
 * {
-    font:                       "JetBrainsMono Nerd Font, bold 11";
+    font:                       "JetBrainsMono Nerd Font Propo, bold 11";
 }
 
 window {
@@ -48,6 +48,8 @@ inputbar {
 
 prompt {
     enabled:                    true;
+    background-color:           transparent;
+    color:                      @accent;
 }
 
 entry {

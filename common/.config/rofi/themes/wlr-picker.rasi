@@ -8,7 +8,7 @@
 @import "~/.cache/wal/colors-rofi-dark.rasi"
 
 * {
-    font:                        "JetBrainsMono Nerd Font, bold 12";
+    font:                        "JetBrainsMono Nerd Font Propo, bold 11";
 }
 
 configuration {

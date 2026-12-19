@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-FOLDER="${WALLPAPER_DIR:-$HOME/Pictures/wallpapers}"
+FOLDER="${WALLPAPER_DIR:-$HOME/Pictures/wallpapers/}"
 SCRIPT="$HOME/.local/bin/pywal16"
 THEME="$HOME/.config/rofi/themes/wallpapers.rasi"
 
