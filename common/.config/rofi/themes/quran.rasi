@@ -1,0 +1,87 @@
+@import "~/.cache/wal/colors-rofi-dark.rasi"
+
+configuration {
+    show-icons: false;
+    display-drun: "Quran";
+}
+
+* {
+    font: "JetBrainsMono Nerd Font Propo, bold 11";
+}
+
+window {
+    location: center;
+    width: 680px;
+    border: 1px;
+    border-color: @color-border;
+    border-radius: 9px;
+    padding: 12px;
+    background-color: @background;
+}
+
+mainbox {
+    spacing: 8px;
+    background-color: transparent;
+    children: [ "message", "inputbar", "listview" ];
+}
+
+message {
+    padding: 5px 8px;
+    background-color: transparent;
+    text-color: @muted;
+}
+
+textbox {
+    background-color: transparent;
+    text-color: @muted;
+    horizontal-align: 0.0;
+}
+
+prompt {
+    enabled: false;
+    text-color: @foreground;
+    background-color: transparent;
+}
+
+inputbar {
+    children: [ "prompt", "entry" ];
+    spacing: 8px;
+    padding: 10px 12px;
+    border: 0px;
+    border-radius: 9px;
+    background-color: @background-alt;
+    text-color: @foreground;
+}
+
+entry {
+    text-color: @foreground;
+    background-color: transparent;
+    placeholder: "Search surah, reciter or file...";
+    placeholder-color: @muted;
+}
+
+listview {
+    lines: 9;
+    spacing: 5px;
+    scrollbar: false;
+    border: 0px;
+    background-color: transparent;
+}
+
+element {
+    padding: 9px 12px;
+    border: 0px;
+    border-radius: 9px;
+    background-color: transparent;
+    text-color: @foreground;
+}
+
+element selected.normal {
+    background-color: @accent;
+    text-color: @background;
+}
+
+element-text {
+    background-color: transparent;
+    text-color: inherit;
+}
