@@ -18,6 +18,8 @@ QtObject {
         if (Array.isArray(value))
             return value.some(item => root.findOverview(item))
         if (value && typeof value === "object") {
+            if (Number(value.index) === 0 && value.is_active === true)
+                return true
             if (Array.isArray(value.active_tags)
                     && value.active_tags.length === 1
                     && Number(value.active_tags[0]) === 0)
