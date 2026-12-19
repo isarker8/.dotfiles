@@ -263,7 +263,7 @@ Scope {
                                 color: modelData.is_active
                                     ? appearance.accent
                                     : modelData.is_urgent
-                                        ? "#B56F68"
+                                        ? appearance.urgent
                                         : "transparent"
 
                                 Text {
@@ -319,7 +319,7 @@ Scope {
                         width: 1
                         height: 18
                         radius: 1
-                        color: "#555555"
+                        color: appearance.border
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
