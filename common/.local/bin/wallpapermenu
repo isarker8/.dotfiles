@@ -1,41 +1,39 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-# wallpaper picker menu for use with pywal - shows a thumbnail grid in rofi
+FOLDER="${WALLPAPER_DIR:-$HOME/Pictures/wallpapers}"
+SCRIPT="$HOME/.local/bin/pywal16"
+THEME="$HOME/.config/rofi/themes/wallpapers.rasi"
 
-FOLDER=~/Pictures/wallpapers/ # wallpaper folder
-SCRIPT=~/dotfiles/common/.local/bin/pywal16 # script to run after wal for refreshing programs, etc.
-THEME=~/.config/rofi/themes/wallpapers.rasi
+choose_wallpaper() {
+    local -a files=()
+    mapfile -d '' -t files < <(
+        find "$FOLDER" -type f \(
+            -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \
+            -o -iname '*.webp' -o -iname '*.gif' -o -iname '*.bmp'
+        \) -print0 | sort -z
+    )
 
-menu () {
-	# collect images from all subdirectories
-	# we use mapfile to put the find results into an array
-	local files=()
-	mapfile -t files < <(find "$FOLDER" -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" -o -iname "*.gif" -o -iname "*.bmp" \) | sort)
+    (("${#files[@]}")) || {
+        notify-send "Wallpapers" "No images found in $FOLDER"
+        return 1
+    }
 
-	[ "${#files[@]}" -gt 0 ] || { notify-send "No wallpapers found in $FOLDER"; exit 1; }
+    local index
+    index=$(
+        for i in "${!files[@]}"; do
+            printf '%s\0icon\x1f%s\n' "${files[i]##*/}" "${files[i]}"
+        done | rofi -dmenu -i -format i -show-icons -p "Wallpaper" -theme "$THEME"
+    ) || return 0
 
-	# each row: label \0 icon \x1f path  -> rofi draws the image as the icon
-	local idx
-	idx=$(
-		for i in "${!files[@]}"; do
-			# ${files[$i]##*/} gets just the filename without the path for the label
-			printf '%s\0icon\x1f%s\n' "${files[$i]##*/}" "${files[$i]}"
-		done | rofi -dmenu -theme $THEME)
-
-	# Escape / empty selection: quit quietly
-	[ -n "$idx" ] || exit 0
-
-	wal -i "${files[$idx]}" -o "$SCRIPT"
+    [[ $index =~ ^[0-9]+$ ]] || return 0
+    (( index < ${#files[@]} )) || return 1
+    wal -i "${files[index]}" -o "$SCRIPT"
 }
 
-
-# If given arguments:
-# First argument will be used by pywal as wallpaper/dir path
-# Second will be used as theme (use wal --theme to view built-in themes)
-
-case "$#" in
-	0) menu ;;
-	1) wal -i "$1" -o "$SCRIPT";;
-	2) wal -i "$1" --theme "$2" -o "$SCRIPT";;
-	*) exit 0 ;;
+case $# in
+    0) choose_wallpaper ;;
+    1) wal -i "$1" -o "$SCRIPT" ;;
+    2) wal -i "$1" --theme "$2" -o "$SCRIPT" ;;
+    *) echo "Usage: ${0##*/} [wallpaper [pywal-theme]]" >&2; exit 2 ;;
 esac
