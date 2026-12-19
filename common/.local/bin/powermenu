@@ -21,14 +21,14 @@ rofi_cmd() {
 
 confirm_cmd() {
     local action="$1"
-    printf '%s\\n' "$YES" "$NO" |
+    printf '%s\n' "$YES" "$NO" |
         rofi -dmenu -sync -i -no-custom \
             -mesg "Are you sure you want to ${action}?" \
             -theme "$CONFIRM_THEME"
 }
 
 confirm_exit() {
-    printf '%s\n' "$YES" "$NO" | confirm_cmd "$1"
+    confirm_cmd "$1"
 }
 
 run_rofi() {
