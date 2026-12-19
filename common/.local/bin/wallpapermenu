@@ -1,34 +1,40 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-FOLDER="${WALLPAPER_DIR:-$HOME/Pictures/wallpapers/}"
+FOLDER=${WALLPAPER_DIR:-"$HOME/Pictures/wallpapers"}
 SCRIPT="$HOME/.local/bin/pywal16"
 THEME="$HOME/.config/rofi/themes/wallpapers.rasi"
 
 choose_wallpaper() {
     local -a files=()
-    mapfile -d '' -t files < <(
-        find "$FOLDER" -type f \(
+    local selected
+
+    if [[ ! -d "$FOLDER" ]]; then
+        notify-send "Wallpapers" "Directory not found: $FOLDER"
+        return 1
+    fi
+
+    while IFS= read -r -d '' file; do
+        files+=("$file")
+    done < <(
+        find "$FOLDER" -type f \\( \
             -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \
-            -o -iname '*.webp' -o -iname '*.gif' -o -iname '*.bmp'
-        \) -print0 | sort -z
+            -o -iname '*.webp' -o -iname '*.gif' -o -iname '*.bmp' \
+        \\) -print0 | sort -z
     )
 
-    (("${#files[@]}")) || {
-        notify-send "Wallpapers" "No images found in $FOLDER"
+    if (("${#files[@]}" == 0)); then
+        notify-send "Wallpapers" "No supported images found in $FOLDER"
         return 1
-    }
+    fi
 
-    local index
-    index=$(
-        for i in "${!files[@]}"; do
-            printf '%s\0icon\x1f%s\n' "${files[i]##*/}" "${files[i]}"
-        done | rofi -dmenu -i -format i -show-icons -p "Wallpaper" -theme "$THEME"
+    selected=$(
+        printf '%s\\n' "${files[@]}" |
+            rofi -dmenu -i -no-sort -format s -p "Wallpaper" -theme "$THEME"
     ) || return 0
 
-    [[ $index =~ ^[0-9]+$ ]] || return 0
-    (( index < ${#files[@]} )) || return 1
-    wal -i "${files[index]}" -o "$SCRIPT"
+    [[ -n "$selected" && -f "$selected" ]] || return 0
+    wal -i "$selected" -o "$SCRIPT"
 }
 
 case $# in
