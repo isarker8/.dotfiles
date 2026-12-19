@@ -36,7 +36,7 @@ QtObject {
                     const event = JSON.parse(data)
                     if (event.all_tags !== undefined) {
                         root.allTags = event.all_tags
-                        root.overviewActive = root.findOverview(event.all_tags)
+                        root.overviewActive = root.findOverview(event)
                     }
                 } catch (error) {
                     console.warn("MangoWM tags JSON:", error)
