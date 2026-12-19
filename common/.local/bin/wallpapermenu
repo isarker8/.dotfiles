@@ -32,7 +32,7 @@ choose_wallpaper() {
         for i in "${!files[@]}"; do
             printf '%s\0icon\x1f%s\n' "${files[i]#"$FOLDER"/}" "${files[i]}"
         done | rofi -dmenu -i -no-sort -format i -show-icons \
-            -p "Wallpaper" -theme "$THEME"
+            -p "Choose a wallpaper" -theme "$THEME"
     ) || return 0
 
     [[ $index =~ ^[0-9]+$ ]] || return 0
