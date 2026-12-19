@@ -19,7 +19,7 @@ fi
 case "${mode,,}" in
     full*|screen*) need import; import -window root "$tmp" ;;
     window*) need import xdotool; import -window "$(xdotool getwindowfocus -f)" "$tmp" ;;
-    selection*|select*) need import slop; geom=$(slop --tolerance=0) || exit 0; import -window root -crop "$geom" +repage "$tmp" ;;
+    selection*|select*) need import slop; geom=$(slop --tolerance=0 -f "%wx%h+%x+%y") || exit 0; import -window root -crop "$geom" +repage "$tmp" ;;
     colour*|color*) need import slop magick xclip; geom=$(slop --tolerance=0) || exit 0; import -window root -crop "$geom" +repage "$tmp"; hex=$(magick "$tmp" -scale 1x1! -format '#%[hex:p{0,0}]' info:); printf '%s' "${hex:0:7}" | xclip -selection clipboard; notify-send "Colour copied" "${hex:0:7}"; exit 0 ;;
     *) exit 2 ;;
 esac
