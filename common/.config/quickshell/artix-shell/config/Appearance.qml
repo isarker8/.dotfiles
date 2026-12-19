@@ -1,11 +1,38 @@
 import QtQuick
+import Quickshell
+import Quickshell.Io
 
 QtObject {
-    // Colours
-    readonly property color background: "#212324"
-    readonly property color foreground: "#c7c8c8"
-    readonly property color muted: "#90837b"
-    readonly property color accent: "#A99990"
+    id: root
+
+    // Read pywal's generated palette. FileView watches for wallpaper/theme changes.
+    property var wal: {
+        try {
+            return JSON.parse(paletteFile.text())
+        } catch (error) {
+            return ({})
+        }
+    }
+
+    FileView {
+        id: paletteFile
+        path: "/home/isarker/.cache/wal/colors.json"
+        watchChanges: true
+        onFileChanged: reload()
+    }
+
+    readonly property color background: wal.special
+        ? wal.special.background : "#212324"
+    readonly property color foreground: wal.special
+        ? wal.special.foreground : "#c7c8c8"
+    readonly property color muted: wal.colors && wal.colors.color8
+        ? wal.colors.color8 : "#90837b"
+    readonly property color accent: wal.colors && wal.colors.color4
+        ? wal.colors.color4 : "#A99990"
+    readonly property color urgent: wal.colors && wal.colors.color1
+        ? wal.colors.color1 : "#B56F68"
+    readonly property color border: wal.colors && wal.colors.color8
+        ? wal.colors.color8 : "#555555"
 
     // Typography
     readonly property string fontFamily: "Iosevka Nerd Font Propo"
