@@ -1,0 +1,92 @@
+/**
+ * Power menu confirmation — matching symbol-only dialog.
+ */
+
+@import "~/.cache/wal/colors-rofi-dark.rasi"
+
+configuration {
+    show-icons: false;
+}
+
+* {
+    font: "JetBrainsMono Nerd Font Propo, bold 11";
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 350px;
+    height: 112px;
+    margin: 0px;
+    padding: 0px;
+    border: 1px solid;
+    border-color: @color-border;
+    border-radius: 9px;
+    background-color: @background;
+}
+
+mainbox {
+    enabled: true;
+    spacing: 5px;
+    margin: 0px;
+    padding: 10px;
+    background-color: @background;
+    children: [ "message", "listview" ];
+}
+
+message {
+    padding: 5px 4px;
+    border: 0px;
+    background-color: transparent;
+}
+
+textbox {
+    background-color: transparent;
+    text-color: @foreground;
+    vertical-align: 0.5;
+    horizontal-align: 0.5;
+}
+
+listview {
+    enabled: true;
+    columns: 2;
+    lines: 1;
+    layout: horizontal;
+    cycle: true;
+    dynamic: true;
+    scrollbar: false;
+    fixed-height: true;
+    fixed-columns: true;
+    spacing: 15px;
+    margin: 0px;
+    padding: 0px;
+    border: 0px;
+    background-color: transparent;
+    text-color: @foreground;
+}
+
+element {
+    enabled: true;
+    orientation: vertical;
+    margin: 0px;
+    padding: 7px;
+    border: 0px;
+    border-radius: 9px;
+    background-color: transparent;
+    text-color: @foreground;
+    cursor: pointer;
+}
+
+element-text {
+    font: "JetBrainsMono Nerd Font Propo, bold 11";
+    background-color: transparent;
+    text-color: inherit;
+    cursor: inherit;
+    vertical-align: 0.5;
+    horizontal-align: 0.5;
+}
+
+element selected.normal {
+    background-color: @accent;
+    text-color: @background;
+}
