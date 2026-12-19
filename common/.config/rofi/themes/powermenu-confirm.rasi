@@ -49,14 +49,11 @@ textbox {
 
 listview {
     enabled: true;
-    columns: 2;
-    lines: 1;
+    lines: 2;
     layout: horizontal;
     cycle: true;
     dynamic: true;
     scrollbar: false;
-    fixed-height: true;
-    fixed-columns: true;
     spacing: 15px;
     margin: 0px;
     padding: 0px;
