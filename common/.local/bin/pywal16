@@ -2,7 +2,7 @@
 set -e
 
 # Shared GTK, Qt and notification-daemon theme links.
-mkdir -p "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0" \
+mkdir -p "$HOME/.config/dunst" "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0" \
          "$HOME/.config/qt5ct/colors" "$HOME/.config/qt6ct/colors"
 ln -sfn "$HOME/.cache/wal/dunstrc" "$HOME/.config/dunst/dunstrc"
 ln -sfn "$HOME/.cache/wal/gtk.css" "$HOME/.config/gtk-3.0/gtk.css"
