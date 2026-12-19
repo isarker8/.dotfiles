@@ -7,7 +7,7 @@ THEME="$HOME/.config/rofi/themes/wallpapers.rasi"
 
 choose_wallpaper() {
     local -a files=()
-    local selected
+    local selected file
 
     if [[ ! -d "$FOLDER" ]]; then
         notify-send "Wallpapers" "Directory not found: $FOLDER"
