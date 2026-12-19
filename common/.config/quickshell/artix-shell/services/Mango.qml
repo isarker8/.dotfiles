@@ -20,7 +20,6 @@ QtObject {
             onRead: data => {
                 try {
                     const event = JSON.parse(data)
-
                     if (event.all_tags !== undefined)
                         root.allTags = event.all_tags
                 } catch (error) {
@@ -41,7 +40,6 @@ QtObject {
             onRead: data => {
                 try {
                     const client = JSON.parse(data)
-
                     root.focusedTitle = client.title || ""
                     root.focusedAppId = client.appid || ""
                     root.focusedMonitor = client.monitor || ""
@@ -61,4 +59,3 @@ QtObject {
         focusProcess.running = true
     }
 }
-

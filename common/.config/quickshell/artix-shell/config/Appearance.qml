@@ -1,4 +1,3 @@
-
 import QtQuick
 
 QtObject {
@@ -16,18 +15,8 @@ QtObject {
     readonly property int barHeight: 40
     readonly property int topMargin: 10
     readonly property int horizontalMargin: 12
-    readonly property int bottomMargin: 12
     readonly property int radius: 9
-
-    // Panel widths
-    readonly property int leftCollapsedWidth: 190
-
-    readonly property int rightCollapsedWidth: 340
-
-    readonly property int centerWidth: 200
 
     // Reserved space
     readonly property int topReservedHeight: 50
-
 }
-

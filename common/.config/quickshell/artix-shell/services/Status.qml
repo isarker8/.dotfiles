@@ -1,4 +1,3 @@
-
 pragma Singleton
 
 import QtQuick
@@ -11,8 +10,7 @@ import Quickshell.Services.Mpris
 QtObject {
     id: root
 
-    // ── NetworkManager ─────────────────────────────────────
-
+    // NetworkManager
     readonly property var wifiDevice: {
         return Networking.devices.values.find(
             device => device.type === DeviceType.Wifi
@@ -34,15 +32,13 @@ QtObject {
     readonly property real wifiSignal:
         connectedWifi ? connectedWifi.signalStrength : 0
 
-    // ── Bluetooth / BlueZ ──────────────────────────────────
-
+    // BlueZ
     readonly property var bluetoothAdapter: Bluetooth.defaultAdapter
 
     readonly property bool bluetoothEnabled:
         bluetoothAdapter !== null && bluetoothAdapter.enabled
 
-    // ── PipeWire ───────────────────────────────────────────
-
+    // PipeWire
     readonly property var audioSink: Pipewire.defaultAudioSink
 
     property PwObjectTracker audioTracker: PwObjectTracker {
@@ -50,14 +46,10 @@ QtObject {
     }
 
     readonly property real volume:
-        audioSink && audioSink.audio
-            ? audioSink.audio.volume
-            : 0
+        audioSink && audioSink.audio ? audioSink.audio.volume : 0
 
     readonly property bool muted:
-        audioSink && audioSink.audio
-            ? audioSink.audio.muted
-            : true
+        audioSink && audioSink.audio ? audioSink.audio.muted : true
 
     function setVolume(value) {
         if (audioSink && audioSink.audio)
@@ -69,11 +61,9 @@ QtObject {
             audioSink.audio.muted = !audioSink.audio.muted
     }
 
-    // ── MPRIS media ────────────────────────────────────────
-
+    // MPRIS
     readonly property var mediaPlayer: {
         const players = Mpris.players.values
-
         return players.find(player => player.isPlaying)
             ?? players[0]
             ?? null
@@ -112,4 +102,3 @@ QtObject {
             mediaPlayer.next()
     }
 }
-
