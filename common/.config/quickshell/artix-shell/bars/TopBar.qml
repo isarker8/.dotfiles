@@ -44,6 +44,7 @@ Scope {
             }
 
             onExited: (code, exitStatus) => {
+                process.running = false
                 if (code !== 0)
                     console.warn(status.command, "exited with code", code)
                 if (status.queuedArgs !== null) {
