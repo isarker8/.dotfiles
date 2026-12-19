@@ -41,7 +41,7 @@ inputbar {
 }
 
 entry {
-    placeholder:            "Search...";
+    placeholder:            "Search bookmarks...";
     text-color:             @foreground; 
 }
 
