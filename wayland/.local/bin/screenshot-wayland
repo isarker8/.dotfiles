@@ -52,6 +52,16 @@ case "${mode,,}" in
 esac
 
 copy_image
-file="$outdir/$(date +%Y-%m-%d_%H-%M-%S).png"
-cp "$tmp" "$file"
-notify-send -i "$file" "Screenshot saved" "$file"
+pending=$(mktemp --suffix=.png "${XDG_RUNTIME_DIR:-/tmp}/screenshot.XXXXXX")
+cp "$tmp" "$pending"
+(
+    action=$(notify-send -w -t 10000 -i "$pending" -A default=Save \
+        "Screenshot copied to clipboard" "Click to save" 2>/dev/null) || true
+    if [[ $action == default ]]; then
+        file="$outdir/$(date +%Y-%m-%d_%H-%M-%S).png"
+        mv "$pending" "$file"
+        notify-send -i "$file" "Screenshot saved" "$file"
+    else
+        rm -f "$pending"
+    fi
+) >/dev/null 2>&1 &
