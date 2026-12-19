@@ -4,7 +4,7 @@ THEME="$HOME/.config/rofi/themes/launcher.rasi"
 
 rofi -theme $THEME \
      -show drun \
-     -theme-str 'entry { placeholder: "Search..."; }' \
+     -theme-str 'entry { placeholder: "Search applications..."; }' \
      -modi "drun,filebrowser" \
      -display-drun "" \
      -display-filebrowser "󰉋" \
