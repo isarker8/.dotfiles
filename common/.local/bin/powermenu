@@ -15,15 +15,15 @@ YES=''
 NO=''
 
 rofi_cmd() {
-    rofi -dmenu -i -p "Power" -theme "$THEME"
+    rofi -dmenu -i -no-custom -theme "$THEME"
 }
 
 confirm_cmd() {
     local action="$1"
-    rofi -dmenu -i -p "Confirm" \
+    rofi -dmenu -i -no-custom \
         -mesg "Are you sure you want to ${action}?" \
-        -theme-str 'window { location: center; anchor: center; width: 360px; height: 150px; margin: 0px; }' \
-        -theme-str 'mainbox { children: [ "inputbar", "message", "listview" ]; spacing: 8px; }' \
+        -theme-str 'window { location: center; anchor: center; width: 360px; height: 142px; margin: 0px; }' \
+        -theme-str 'mainbox { children: [ "message", "listview" ]; spacing: 8px; }' \
         -theme-str 'listview { columns: 2; lines: 1; layout: horizontal; spacing: 12px; }' \
         -theme "$THEME"
 }
