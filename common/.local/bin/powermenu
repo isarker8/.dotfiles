@@ -3,6 +3,7 @@
 set -euo pipefail
 
 THEME="$HOME/.config/rofi/themes/powermenu.rasi"
+CONFIRM_THEME="$HOME/.config/rofi/themes/powermenu-confirm.rasi"
 
 # Menu entries
 SHUTDOWN=''
@@ -20,12 +21,10 @@ rofi_cmd() {
 
 confirm_cmd() {
     local action="$1"
-    rofi -dmenu -i -no-custom \
-        -mesg "Are you sure you want to ${action}?" \
-        -theme-str 'window { location: center; anchor: center; width: 360px; height: 142px; margin: 0px; }' \
-        -theme-str 'mainbox { children: [ "message", "listview" ]; spacing: 8px; }' \
-        -theme-str 'listview { columns: 2; lines: 1; layout: horizontal; spacing: 12px; }' \
-        -theme "$THEME"
+    printf '%s\\n' "$YES" "$NO" |
+        rofi -dmenu -sync -i -no-custom \
+            -mesg "Are you sure you want to ${action}?" \
+            -theme "$CONFIRM_THEME"
 }
 
 confirm_exit() {
