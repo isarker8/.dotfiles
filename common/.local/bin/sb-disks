@@ -20,9 +20,9 @@ esac
 
 printf '%s %s\n' "$index" "$format" > "$state"
 mount=${disks[index]}
-read -r _ _ _ available _ used _ < <(df -h "$mount" | awk 'NR == 2')
+read -r filesystem size used available percent mounted < <(df -h "$mount" | awk 'NR == 2')
 if (( format == 0 )); then
-    value=$used
+    value=$percent
 else
     value=$available
 fi
