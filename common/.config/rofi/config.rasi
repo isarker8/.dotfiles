@@ -16,7 +16,7 @@ configuration {
     kb-mode-previous: "Control+h";
 
     drun-match-fields: "name,exec,generic,comment";
-    drun-display-format: "{name} \\n[<span size='small'><i>{comment}</i></span>]";
+    drun-display-format: "{name} \n[<span size='small'><i>{comment}</i></span>]";
     drun-show-actions: false;
     drun-use-desktop-cache: false;
     drun-reload-desktop-cache: false;
