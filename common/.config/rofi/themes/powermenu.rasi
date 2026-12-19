@@ -32,30 +32,8 @@ mainbox {
     margin: 0px;
     padding: 10px;
     background-color: @background;
-    children: [ "inputbar", "listview" ];
-}
-
-inputbar {
-    enabled: true;
-    spacing: 0px;
-    padding: 0px;
-    background-color: transparent;
-    text-color: @foreground;
-    children: [ "prompt", "entry" ];
-}
-
-prompt {
-    enabled: true;
-    padding: 0px;
-    text-color: @foreground;
-    background-color: transparent;
-}
-
-entry {
-    enabled: true;
-    padding: 0px;
-    text-color: @foreground;
-    background-color: transparent;
+    /* Symbol-only navigation: no prompt or editable entry. */
+    children: [ "listview" ];
 }
 
 listview {
@@ -102,7 +80,7 @@ element selected.normal {
     text-color: @background;
 }
 
-/* Used by the confirmation dialog's -mesg widget. */
+/* Confirmation message; choices remain symbol-only. */
 message {
     padding: 8px 4px;
     border: 0px;
