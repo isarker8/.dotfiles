@@ -36,7 +36,7 @@ inputbar {
     border-radius: 9px;
     padding:                10px 15px;
     spacing:                8px;
-    children:               [entry];
+    children:               ["prompt", "entry"];
     background-color:       @background-alt;
 }
 
