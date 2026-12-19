@@ -1,8 +1,7 @@
 /**
- *
- * Powermenu — Mango / Pywal theme
- *
- **/
+ * Power menu — Artix / MangoWC / i3
+ * Colours are supplied by the shared pywal Rofi palette.
+ */
 
 @import "~/.cache/wal/colors-rofi-dark.rasi"
 
@@ -17,85 +16,83 @@ configuration {
 window {
     location: north;
     anchor: north;
-    width: 215px;
-    height: 60px;
-    margin: 0px;
+    width: 300px;
+    height: 82px;
+    margin: 8px 0px 0px 0px;
     padding: 0px;
     border: 1px solid;
     border-color: @color-border;
     border-radius: 9px;
-
     background-color: @background;
 }
 
 mainbox {
     enabled: true;
-    spacing: 0px;
+    spacing: 7px;
     margin: 0px;
     padding: 10px;
-
     background-color: @background;
+    children: [ "inputbar", "listview" ];
+}
 
-    children: ["listview"];
+inputbar {
+    enabled: true;
+    spacing: 0px;
+    padding: 0px;
+    background-color: transparent;
+    text-color: @foreground;
+    children: [ "prompt", "entry" ];
 }
 
 prompt {
+    enabled: true;
+    padding: 0px;
+    text-color: @foreground;
+    background-color: transparent;
+}
+
+entry {
+    enabled: true;
+    padding: 0px;
     text-color: @foreground;
     background-color: transparent;
 }
 
 listview {
     enabled: true;
-    lines: 5;
-
+    columns: 5;
+    lines: 1;
     layout: horizontal;
     cycle: true;
     dynamic: true;
-    location: center;
-    anchor: center;
-
     scrollbar: false;
     fixed-height: true;
     fixed-columns: true;
-
-    spacing: 15px;
+    spacing: 9px;
     margin: 0px;
     padding: 0px;
-
     border: 0px;
-    border-radius: 9px;
-
-    background-color: @background-alt;
+    background-color: transparent;
     text-color: @foreground;
 }
 
 element {
     enabled: true;
     orientation: vertical;
-    
-    location: center;
-    anchor: center;
-
     margin: 0px;
-    padding: 7px 7px;
-
+    padding: 7px;
     border: 0px;
-    border-radius: 9px;
-
+    border-radius: 8px;
     background-color: transparent;
     text-color: @foreground;
-
     cursor: pointer;
 }
 
 element-text {
     font: "JetBrainsMono Nerd Font Propo, bold 11";
-
     background-color: transparent;
     text-color: inherit;
-
     cursor: inherit;
-
     vertical-align: 0.5;
     horizontal-align: 0.5;
 }
@@ -105,3 +102,16 @@ element selected.normal {
     text-color: @background;
 }
 
+/* Used by the confirmation dialog's -mesg widget. */
+message {
+    padding: 8px 4px;
+    border: 0px;
+    background-color: transparent;
+}
+
+textbox {
+    background-color: transparent;
+    text-color: @foreground;
+    vertical-align: 0.5;
+    horizontal-align: 0.5;
+}
