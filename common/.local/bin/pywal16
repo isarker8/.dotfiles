@@ -12,6 +12,15 @@ ln -sfn "$HOME/.cache/wal/qtct-colors.conf" "$HOME/.config/qt6ct/colors/wal.conf
 
 command -v dunstctl >/dev/null 2>&1 && dunstctl reload || true
 
+# Reload optional status bars after pywal has regenerated their imported palettes.
+if command -v waybar >/dev/null 2>&1 && pgrep -x waybar >/dev/null 2>&1; then
+    pkill -USR2 -x waybar || true
+fi
+
+if command -v polybar-msg >/dev/null 2>&1 && pgrep -x polybar >/dev/null 2>&1; then
+    polybar-msg cmd restart >/dev/null 2>&1 || true
+fi
+
 # X11-only resource reload. Never start Waybar: Mango uses Quickshell.
 if [[ -z ${WAYLAND_DISPLAY:-} ]]; then
     ln -sfn "$HOME/.cache/wal/colors.Xresources" "$HOME/.Xresources"
